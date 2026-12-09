@@ -142,7 +142,7 @@ export const erosionStudio = {
   num: '001',
   title: 'Erosion Studio',
   meta: 'Desktop app · open source',
-  body: 'A photo and video editor built around 55+ custom WebGL shaders. Effects stack like layers, video gets a timeline, and everything exports to PNG, GIF, MP4 or WebM. Both images above came out of it.',
+  body: 'A desktop photo and video editor. Effects stack like layers, video gets a timeline, and everything exports to PNG, GIF, MP4 or WebM. It ships with 55+ effects, and both images above came out of it.',
   chips: ['glitch', 'distortion', 'colour', 'retro', 'style', 'face'],
   tech: 'Electron · React · Three.js · GLSL · FFmpeg · Zustand · MIT licence',
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/erosion-studio' }],
@@ -154,13 +154,13 @@ export const erosionStudio = {
 
 export const holoShader = {
   num: '002',
-  title: 'Holographic shader',
-  meta: 'Shader study for this website · 2026',
+  title: 'This website',
+  meta: 'Next.js · 2026',
   body: [
-    "The holographic finish on this site is a thin-film interference shader, the same physics that colours soap bubbles and oil on water. The film's thickness drifts across each surface, and the colour you see depends on the angle you look from. Move your cursor to turn the knot.",
-    "The rest of the page runs through one WebGL layer: the header's 3D scene and every image are drawn as textures, and each pixel falls by its own noise value as you scroll.",
+    "The page is plain HTML first. three.js loads after it, then one WebGL renderer takes over every image and the header scene, with each image dissolving as you scroll. Each image gets its own canvas in the normal page flow, so it scrolls natively on phones without lagging behind. Without WebGL the plain images stay, and reduced-motion settings stop the animation.",
+    "The holographic finish is a thin-film effect, the physics behind the colours on soap bubbles. Move your cursor to turn the knot.",
   ],
-  tech: 'Three.js · GLSL · thin-film interference · one render layer for every image',
+  tech: 'Next.js · React · Three.js · progressive enhancement',
 };
 
 const FORMALIN_RELEASES = 'https://github.com/ColemanSWE/formalin/releases/latest/download';
@@ -223,6 +223,6 @@ export function generatePortfolioMetadata(): { title: string; description: strin
     title: 'Coleman Rose · Senior Software Engineer',
     description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a claims-desk horror game in Godot.`,
     keywords:
-      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, WebGL, shaders, Godot, Absolution Engine, Erosion Studio',
+      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Absolution Engine, Erosion Studio',
   };
 }

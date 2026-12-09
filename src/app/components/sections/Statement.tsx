@@ -5,8 +5,8 @@ export default function Statement() {
   return (
     <section className="statement gut" id="statement">
       <p>
-        I&apos;m a senior software engineer in Helsinki. For {years} years I&apos;ve built interfaces, the systems
-        behind them, and <span className="split">tools that break images on purpose</span>.
+        I&apos;m a senior software engineer in Helsinki. For {years} years I&apos;ve built interfaces and the systems
+        behind them, from web products to studio tools.
       </p>
       <p>
         At 255 PIX Studio I build the tools our VFX artists work in: plugins and scripts for Nuke and DaVinci

@@ -6,7 +6,7 @@ export default function Lab() {
     <section id="lab">
       <div className="lab-head gut">
         <h2>Lab</h2>
-        <div className="lbl dim">Experiments, tools and things that break images on purpose.</div>
+        <div className="lbl dim">Side projects and experiments.</div>
       </div>
 
       <article className="entry-x gut">
