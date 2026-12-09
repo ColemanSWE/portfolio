@@ -127,7 +127,7 @@ a:hover { color: var(--hot); }
 .game .stills .plane.tall { aspect-ratio: auto; height: 100%; min-height: 220px; }
 .game .txt, .entry-x .txt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; align-items: start; }
 .game p { font: clamp(18px, 1.6vw, 22px)/1.5 var(--f-serif); color: #e2e0da; margin: 0 0 12px; max-width: 48ch; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #333; margin-top: 6px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid #333; margin-top: 6px; }
 .stats div { padding: 12px 0; border-bottom: 1px solid #333; }
 .stats b { display: block; font: normal 30px/1 var(--f-serif); color: var(--paper); font-variant-numeric: tabular-nums; }
 .stats span { font: 11px var(--f-ui); color: var(--dim); }

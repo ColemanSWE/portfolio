@@ -15,7 +15,7 @@ export default function Statement() {
         from generating and explaining code to reviewing it, and I read and test what they write before it ships.
       </p>
       <p>
-        After hours I&apos;m making <span className="split">Absolution Engine</span>, a desktop horror game, in
+        After hours I&apos;m making <span className="split">Absolution Engine</span>, a horror game, in
         Godot.
       </p>
     </section>

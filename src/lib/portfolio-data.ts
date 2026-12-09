@@ -112,12 +112,11 @@ export const jobs: Job[] = [
 export const game = {
   title: 'Absolution Engine',
   kicker: 'Now making · solo project',
-  genre: 'First-person claims-desk horror · Godot 4',
+  genre: 'Horror · Godot 4',
   pitch:
-    "You work the claims desk for an insurer that sells absolution. Weigh each client's sins against the plan they bought, then seal the verdict: a luxury sim, or a life spent carrying someone else's guilt. The rulebook grows every shift.",
+    "A horror game I'm building solo in Godot. It's still changing a lot, so the links below are the best place to see where it's at.",
   stats: [
     { value: '94', label: 'custom shaders' },
-    { value: '4', label: 'luxury sims' },
     { value: '1', label: 'developer' },
   ],
   tech: 'Godot 4 · GDScript · GLSL · Blender',
@@ -221,7 +220,7 @@ export function generatePortfolioMetadata(): { title: string; description: strin
   const years = yearsOfExperience();
   return {
     title: 'Coleman Rose · Senior Software Engineer',
-    description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a claims-desk horror game in Godot.`,
+    description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a horror game in Godot.`,
     keywords:
       'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Absolution Engine, Erosion Studio',
   };
