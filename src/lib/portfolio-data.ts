@@ -162,23 +162,57 @@ export const holoShader = {
   tech: 'Next.js · React · Three.js · progressive enhancement',
 };
 
-const FORMALIN_RELEASES = 'https://github.com/ColemanSWE/formalin/releases/latest/download';
+export interface AudioPlugin {
+  title: string;
+  meta: string;
+  body: string[];
+  chips: string[];
+  downloads: { label: string; href: string }[];
+  links: { label: string; href: string }[];
+  images: { src: string; alt: string }[];
+}
 
-export const formalin = {
-  num: '003',
+// Each plugin repo's CI publishes <Name>-<platform>.zip on every release, so these always point at the newest one.
+function releaseDownloads(repo: string, name: string) {
+  const base = `https://github.com/ColemanSWE/${repo}/releases/latest/download`;
+  return [
+    { label: 'Windows', href: `${base}/${name}-windows.zip` },
+    { label: 'macOS', href: `${base}/${name}-macos.zip` },
+    { label: 'Linux', href: `${base}/${name}-linux.zip` },
+  ];
+}
+
+const rainchoir: AudioPlugin = {
+  title: 'Rainchoir',
+  meta: 'Vocal harmonizer · 2026',
+  body: [
+    'Sing one line and get up to four harmonies. Rainchoir follows your pitch, picks harmony notes from the key, a chord or notes held on MIDI, and shifts your own voice to sing them, so your vibrato and timing carry into every voice.',
+    'The window is a late-90s raytraced landscape. Your voice falls into a glass prism as sunlight and leaves as one coloured beam per harmony: the colour is the interval, the brightness the level, and the beams ripple as the voices drift apart.',
+  ],
+  chips: ['harmony', 'pitch correction', 'formant', 'MIDI chords', 'raytraced'],
+  downloads: releaseDownloads('rainchoir', 'Rainchoir'),
+  links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/rainchoir' }],
+  images: [
+    {
+      src: '/textures/rainchoir-scale.jpg',
+      alt: "Rainchoir's window: a glass prism in a chrome ring on a checkered causeway over a lagoon, splitting sunlight into four coloured beams, with rain on the window",
+    },
+    {
+      src: '/textures/rainchoir-chord.jpg',
+      alt: 'Rainchoir in Chord mode following a G7 chord from MIDI, its beams turned green, pink and cyan',
+    },
+  ],
+};
+
+const formalin: AudioPlugin = {
   title: 'Formalin',
-  meta: 'Audio plugin · VST3 + CLAP · 2026',
+  meta: 'Tape effect · 2026',
   body: [
     'A tape-effect plugin you play by hand. The window is a specimen tank: hold the glass orb and the tape slows to a stop under your grip, spin it to scrub backwards, let go and it rushes back to live.',
     'Whatever the effect does to the sound happens to the picture too. Wow sways it, the reverb bleeds ink into the water, and a full stop fixes the specimen in clouded formalin.',
   ],
   chips: ['tape stop', 'wow & flutter', 'saturation', 'pitch', 'reverb', 'raymarched'],
-  tech: 'Rust · nih-plug · egui · OpenGL / GLSL · GPL-3.0',
-  downloads: [
-    { label: 'Windows', href: `${FORMALIN_RELEASES}/Formalin-windows.zip` },
-    { label: 'macOS', href: `${FORMALIN_RELEASES}/Formalin-macos.zip` },
-    { label: 'Linux', href: `${FORMALIN_RELEASES}/Formalin-linux.zip` },
-  ],
+  downloads: releaseDownloads('formalin', 'Formalin'),
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/formalin' }],
   images: [
     {
@@ -190,6 +224,16 @@ export const formalin = {
       alt: 'Formalin with the drive turned up: the orb flattened and red, boiling, with ink drifting through the water',
     },
   ],
+};
+
+// Newest first. A new plugin is one more entry here.
+export const audioPlugins = {
+  num: '003',
+  title: 'Audio plugins',
+  meta: 'VST3 + CLAP · Windows, macOS, Linux · free and open source',
+  intro: 'Effects for music production, each with a window you can watch or play: the picture moves with what the plugin is doing to the sound.',
+  tech: 'Rust · nih-plug · egui · OpenGL / GLSL · GPL-3.0',
+  plugins: [rainchoir, formalin],
 };
 
 export const archive = [
@@ -222,6 +266,6 @@ export function generatePortfolioMetadata(): { title: string; description: strin
     title: 'Coleman Rose · Senior Software Engineer',
     description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a horror game in Godot.`,
     keywords:
-      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Absolution Engine, Erosion Studio',
+      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Rust, audio plugins, VST3, CLAP, Absolution Engine, Erosion Studio, Rainchoir, Formalin',
   };
 }

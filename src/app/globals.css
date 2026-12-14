@@ -146,6 +146,9 @@ a:hover { color: var(--hot); }
 .entry-x .plane.specimen { background: var(--char); }
 .entry-x h3 { font: normal clamp(26px, 3vw, 40px)/1.05 var(--f-serif); margin: 0 0 6px; }
 .entry-x p { font: clamp(17px, 1.5vw, 20px)/1.5 var(--f-serif); color: #cfcdc7; margin: 0 0 12px; max-width: 46ch; }
+/* a group entry (audio plugins): one block per item, ruled off from the group's intro */
+.entry-x .plugin { display: grid; gap: 18px; padding-top: 28px; margin-top: 10px; border-top: 1px solid #333; }
+.entry-x h4 { font: normal clamp(22px, 2.3vw, 30px)/1.1 var(--f-serif); margin: 0 0 6px; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .chip { font: 11px var(--f-mono); border: 1px solid #44434a; padding: 1px 7px; color: #cfcdc7; }
