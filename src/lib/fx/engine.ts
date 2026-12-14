@@ -189,14 +189,31 @@ export function startFx(): () => void {
         spin.add(holder);
       }, undefined, () => { /* keep the knot */ });
 
-      // glass bubbles, like Absolution Engine's Plaza
-      const bubbles: { mesh: THREE.Mesh; sx: number; sy: number; sp: number; ph: number; z: number }[] = [];
+      // glass bubbles, like Absolution Engine's Plaza. Each drifts up its own path and bounces off the
+      // cursor: contact knocks it away and squashes it, then a loose spring brings it back to its path.
+      // A click or tap sends out a small shockwave.
+      interface Bubble { mesh: THREE.Mesh; r: number; sx: number; sy: number; sp: number; ph: number; z: number; ox: number; oy: number; vx: number; vy: number; sq: number; sqv: number; nx: number; ny: number; touching: boolean }
+      const bubbles: Bubble[] = [];
       const nB = window.innerWidth < 700 ? 5 : 9;
       for (let i = 0; i < nB; i++) {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.18 + Math.random() * 0.42, 48, 32), film({ bubble: true, scale: 2.2, wob: 0.012 }));
+        const r = 0.18 + Math.random() * 0.42;
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), film({ bubble: true, scale: 2.2, wob: 0.012 }));
         hs.add(mesh);
-        bubbles.push({ mesh, sx: Math.random() - 0.5, sy: Math.random(), sp: 0.06 + Math.random() * 0.1, ph: Math.random() * 6.28, z: -1 + Math.random() * 2.4 });
+        bubbles.push({ mesh, r, sx: Math.random() - 0.5, sy: Math.random(), sp: 0.06 + Math.random() * 0.1, ph: Math.random() * 6.28, z: -1 + Math.random() * 2.4, ox: 0, oy: 0, vx: 0, vy: 0, sq: 0, sqv: 0, nx: 1, ny: 0, touching: false });
       }
+
+      // the pointer in page coordinates; a touch pointer stops counting once the finger lifts
+      const ptr = { x: 0, y: 0, on: false };
+      const clicks: { x: number; y: number }[] = [];
+      listen('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+      listen('pointerdown', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; clicks.push({ x: e.clientX, y: e.clientY }); }, { passive: true });
+      const lift = (e: PointerEvent) => { if (e.pointerType !== 'mouse') ptr.on = false; };
+      listen('pointerup', lift, { passive: true });
+      listen('pointercancel', lift, { passive: true });
+      const out = (e: PointerEvent) => { if (!e.relatedTarget) ptr.on = false; };
+      document.addEventListener('pointerout', out);
+      cleanups.push(() => document.removeEventListener('pointerout', out));
+      let lastNow = 0, lastPx = 0, lastPy = 0, wasIn = false;
 
       let viewW = 1, viewH = 1;
       const fit = (m: THREE.Mesh) => { const dist = hc.position.z - m.position.z, hh = 2 * dist * Math.tan((hc.fov * Math.PI) / 360); m.scale.set(hh * hc.aspect, hh, 1); };
@@ -226,9 +243,56 @@ export function startFx(): () => void {
         render: (t, mx, my) => {
           spin.rotation.y = t * 0.35 + mx * 0.6;
           spin.rotation.x = Math.sin(t * 0.4) * 0.08 + my * 0.3;
+          const now = performance.now(), dt = lastNow ? Math.min((now - lastNow) / 1000, 1 / 30) : 0;
+          lastNow = now;
+          // the pointer over the hero, in pixels from its corner; scrolling under a still cursor counts as movement
+          const rect = hero.getBoundingClientRect();
+          const px = ptr.x - rect.left, py = ptr.y - rect.top;
+          const inHero = ptr.on && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
+          const pvx = inHero && wasIn && dt ? (px - lastPx) / dt : 0, pvy = inHero && wasIn && dt ? (py - lastPy) / dt : 0;
+          lastPx = px; lastPy = py; wasIn = inHero;
+          const tanH = Math.tan((hc.fov * Math.PI) / 360);
+          // where a page point sits on the plane at depth z, and how many world units one pixel spans there
+          const toWorld = (x: number, y: number, z: number) => {
+            const half = (hc.position.z - z) * tanH;
+            return { x: (x / rect.width * 2 - 1) * half * hc.aspect, y: (1 - y / rect.height * 2) * half, k: (2 * half) / rect.height };
+          };
+          const shocks = clicks.splice(0).filter((c) => c.x >= rect.left && c.x <= rect.right && c.y >= rect.top && c.y <= rect.bottom);
           bubbles.forEach((b) => {
             const y = ((b.sy + t * b.sp) % 1.2) - 0.1;
-            b.mesh.position.set(b.sx * viewW * 0.9 + Math.sin(t * 0.5 + b.ph) * 0.25 + mx * 0.3 * (b.z + 1), (y - 0.5) * viewH * 1.1, b.z);
+            const baseX = b.sx * viewW * 0.9 + Math.sin(t * 0.5 + b.ph) * 0.25, baseY = (y - 0.5) * viewH * 1.1;
+            if (!reduce && dt) {
+              // spring back to the drift path, underdamped so it overshoots a little
+              b.vx += (-2.5 * b.ox - 1.4 * b.vx) * dt; b.vy += (-2.5 * b.oy - 1.4 * b.vy) * dt;
+              b.ox += b.vx * dt; b.oy += b.vy * dt;
+              for (const c of shocks) {
+                const w = toWorld(c.x - rect.left, c.y - rect.top, b.z);
+                const dx = baseX + b.ox - w.x, dy = baseY + b.oy - w.y, d = Math.hypot(dx, dy) || 1e-4;
+                const f = 1 - Math.max(0, d - b.r) / 1.8;
+                if (f > 0) { const push = 4.5 * f; b.vx += (dx / d) * push; b.vy += (dy / d) * push; b.nx = dx / d; b.ny = dy / d; b.sqv += push * 0.6; }
+              }
+              if (inHero) {
+                const w = toWorld(px, py, b.z);
+                const dx = baseX + b.ox - w.x, dy = baseY + b.oy - w.y, d = Math.hypot(dx, dy), reach = b.r * 1.05;
+                if (d < reach) {
+                  const nx = d > 1e-4 ? dx / d : 0, ny = d > 1e-4 ? dy / d : 1;
+                  // keep the cursor on the surface, then bounce: the closing speed (bubble's drift and
+                  // spring, minus the cursor's) reflects with some restitution
+                  b.ox += nx * (reach - d); b.oy += ny * (reach - d);
+                  const bvx = b.vx + Math.cos(t * 0.5 + b.ph) * 0.125, bvy = b.vy + b.sp * viewH * 1.1;
+                  const close = (bvx - pvx * w.k) * nx + (bvy + pvy * w.k) * ny;
+                  const hit = Math.min(Math.max(-close, 0) * 1.8 + (b.touching ? 0 : 0.25), 5);
+                  b.vx += nx * hit; b.vy += ny * hit;
+                  if (hit > 0.3) { b.nx = nx; b.ny = ny; b.sqv += hit * 0.6; }
+                  b.touching = true;
+                } else b.touching = false;
+              } else b.touching = false;
+              // squash along the hit, a stiff spring so it jiggles and settles fast
+              b.sqv += (-180 * b.sq - 9 * b.sqv) * dt; b.sq = Math.min(Math.max(b.sq + b.sqv * dt, -0.3), 0.3);
+            }
+            b.mesh.position.set(baseX + b.ox, baseY + b.oy, b.z);
+            b.mesh.rotation.z = Math.atan2(b.ny, b.nx);
+            b.mesh.scale.set(1 - b.sq, 1 + b.sq * 0.5, 1 + b.sq * 0.5);
           });
           renderInto(rt, hs, hc, STONE);
         },

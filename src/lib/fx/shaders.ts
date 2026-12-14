@@ -69,7 +69,8 @@ export const FILM_FRAG = /* glsl */ `
     vec3 c = mix(vec3(.12, .11, .14), vec3(.93, .95, 1.), smoothstep(-.35, .75, r.y));
     c += vec3(1.) * smoothstep(.9, .99, dot(r, normalize(vec3(.6, .55, .6)))) * 1.6;
     c += vec3(1., .92, .97) * smoothstep(.82, .97, dot(r, normalize(vec3(-.75, .2, .5))));
-    c += vec3(.8) * smoothstep(.06, 0., abs(r.y - .04)) * .6;
+    // a studio horizon line; bubbles skip it, since on a clear sphere it reads as a seam round the middle
+    c += vec3(.8) * smoothstep(.06, 0., abs(r.y - .04)) * .6 * (1. - uBubble);
     return c;
   }
   void main(){
