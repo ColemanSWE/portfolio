@@ -169,7 +169,7 @@ export interface AudioPlugin {
   chips: string[];
   downloads: { label: string; href: string }[];
   links: { label: string; href: string }[];
-  images: { src: string; alt: string }[];
+  image: { src: string; alt: string };
 }
 
 // Each plugin repo's CI publishes <Name>-<platform>.zip on every release, so these always point at the newest one.
@@ -192,16 +192,10 @@ const rainchoir: AudioPlugin = {
   chips: ['harmony', 'pitch correction', 'formant', 'MIDI chords', 'raytraced'],
   downloads: releaseDownloads('rainchoir', 'Rainchoir'),
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/rainchoir' }],
-  images: [
-    {
-      src: '/textures/rainchoir-scale.jpg',
-      alt: "Rainchoir's window: a glass prism in a chrome ring on a checkered causeway over a lagoon, splitting sunlight into four coloured beams, with rain on the window",
-    },
-    {
-      src: '/textures/rainchoir-chord.jpg',
-      alt: 'Rainchoir in Chord mode following a G7 chord from MIDI, its beams turned green, pink and cyan',
-    },
-  ],
+  image: {
+    src: '/textures/rainchoir-scale.jpg',
+    alt: "Rainchoir's window: a glass prism in a chrome ring on a checkered causeway over a lagoon, splitting sunlight into four coloured beams, with rain on the window",
+  },
 };
 
 const formalin: AudioPlugin = {
@@ -214,16 +208,10 @@ const formalin: AudioPlugin = {
   chips: ['tape stop', 'wow & flutter', 'saturation', 'pitch', 'reverb', 'raymarched'],
   downloads: releaseDownloads('formalin', 'Formalin'),
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/formalin' }],
-  images: [
-    {
-      src: '/textures/formalin-held.jpg',
-      alt: "Formalin's window: a glass orb with a creature inside, held like a magnet, with particles pulled into field lines around it",
-    },
-    {
-      src: '/textures/formalin-hot.jpg',
-      alt: 'Formalin with the drive turned up: the orb flattened and red, boiling, with ink drifting through the water',
-    },
-  ],
+  image: {
+    src: '/textures/formalin-held.jpg',
+    alt: "Formalin's window: a glass orb with a creature inside, held like a magnet, with particles pulled into field lines around it",
+  },
 };
 
 // Newest first. A new plugin is one more entry here.

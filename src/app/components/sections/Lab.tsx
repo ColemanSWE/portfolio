@@ -82,44 +82,38 @@ export default function Lab() {
         </div>
 
         {audioPlugins.plugins.map((plugin) => (
-          <div key={plugin.title} className="plugin">
-            <div className="pair">
-              {plugin.images.map((img) => (
-                <div key={img.src} className="plane" data-fx-plane={img.src} role="img" aria-label={img.alt}>
-                  <Image className="fallback" src={img.src} alt="" fill sizes="(max-width: 760px) 100vw, 580px" />
-                </div>
-              ))}
+          <div key={plugin.title} className="plugin pair">
+            <div className="plane" data-fx-plane={plugin.image.src} role="img" aria-label={plugin.image.alt}>
+              <Image className="fallback" src={plugin.image.src} alt="" fill sizes="(max-width: 760px) 100vw, 580px" />
             </div>
-            <div className="txt">
-              <div>
-                <h4>{plugin.title}</h4>
-                <div className="lbl dim">{plugin.meta}</div>
+            <div>
+              <h4>{plugin.title}</h4>
+              <div className="lbl dim" style={{ marginBottom: 12 }}>
+                {plugin.meta}
               </div>
-              <div>
-                {plugin.body.map((p) => (
-                  <p key={p}>{p}</p>
+              {plugin.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              <div className="chips">
+                {plugin.chips.map((c) => (
+                  <span key={c} className="chip">
+                    {c}
+                  </span>
                 ))}
-                <div className="chips">
-                  {plugin.chips.map((c) => (
-                    <span key={c} className="chip">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-                <div className="row" style={{ marginBottom: 14 }} aria-label={`Download ${plugin.title}`}>
-                  {plugin.downloads.map((d) => (
-                    <a key={d.href} className="btn" href={d.href}>
-                      {d.label} ↓
-                    </a>
-                  ))}
-                </div>
-                <div className="links">
-                  {plugin.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </div>
+              </div>
+              <div className="row" style={{ marginBottom: 14 }} aria-label={`Download ${plugin.title}`}>
+                {plugin.downloads.map((d) => (
+                  <a key={d.href} className="btn" href={d.href}>
+                    {d.label} ↓
+                  </a>
+                ))}
+              </div>
+              <div className="links">
+                {plugin.links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label} ↗
+                  </a>
+                ))}
               </div>
             </div>
           </div>
