@@ -157,6 +157,7 @@ export const unikaupunki = {
   meta: 'Interactive ambient album · in development',
   body: "A Helsinki you can walk through in a dream. In Sörnäinen, lift a chrome disc and the yellow house comes apart. Open the glass paving and the metro plays the notes you leave open. Take the stairs to Hakaniemi and the market hall unfolds like a tackle box, then the tram shelter to Senaatintori, where the cathedral steps go down through the sea and never stop. The trams are gone, but you can still hear the city's real ones arrive when they do: a small Node server follows HSL's live feed and streams each arrival to the browser, where it comes in on the beat.",
   tech: 'Svelte · TypeScript · Three.js · Web Audio · Node · MQTT · Server-Sent Events · Vercel',
+  links: [{ label: 'Walk it in your browser', href: 'https://unikaupunki-vercel.vercel.app/' }],
   images: [
     { src: '/textures/unikaupunki-sornainen.jpg', caption: 'Unikaupunki · Sörnäinen', alt: 'A pink and yellow house beside the elevated metro in Sörnäinen' },
     { src: '/textures/unikaupunki-hakaniemi.jpg', caption: 'Unikaupunki · Hakaniemi', alt: 'A striped awning and the Circle House reflected in the water at Hakaniemi' },
