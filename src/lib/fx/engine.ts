@@ -1,3 +1,4 @@
+import { prizes } from './prizes';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { DISSOLVE_FRAG, DISSOLVE_VERT, FILM_FRAG, FILM_VERT, GLOBE_FRAG, GLOBE_VERT } from './shaders';
@@ -201,19 +202,6 @@ export function startFx(): () => void {
         bubbles.push({ wake: 0, popped: false, mesh, r, sx: (Math.random() - 0.5) * .85, sy: reduce ? .25 + Math.random() * .65 : Math.random(), sp: 0.06 + Math.random() * 0.1, ph: Math.random() * 6.28, z: -1 + Math.random() * 2.4, ox: 0, oy: 0, vx: 0, vy: 0, sq: 0, sqv: 0, nx: 1, ny: 0, elapsed: 0 });
       }
 
-      const face = new THREE.Mesh(new THREE.CircleGeometry(.78, 40), new THREE.MeshBasicMaterial({
-        transparent: true, opacity: .8,
-      }));
-      face.renderOrder = -1;
-      function visit(b: Bubble) {
-        if (!face.material.map) {
-          face.material.map = new THREE.TextureLoader().load('/_next/image?url=%2Flulu%2FIMG_0790.jpg&w=256&q=75');
-          face.material.needsUpdate = true;
-        }
-        face.scale.setScalar(b.r);
-        b.mesh.add(face);
-      }
-      if (Math.random() < .15) visit(bubbles[0]);
       const bead = new THREE.SphereGeometry(1, 10, 8);
       const pearl = film({scale: 2});
       const drops = Array.from({length: 24}, () => {
@@ -226,16 +214,14 @@ export function startFx(): () => void {
       const notice = hero.querySelector<HTMLElement>('.achievement');
       cleanups.push(() => {
         clearTimeout(noticeTimer);
-        face.material.map?.dispose();
-        face.geometry.dispose();
-        face.material.dispose();
         bead.dispose();
         pearl.dispose();
       });
       function pop(b: Bubble, now: number) {
         b.mesh.visible = false;
         b.wake = now + 1300 + Math.random() * 1800;
-        if (face.parent === b.mesh) face.removeFromParent();
+        loot.release(b.mesh, reduce);
+        if (!reduce) window.dispatchEvent(new Event('bubble-pop'));
         if (!b.popped) {
           b.popped = true;
           if (notice && bubbles.every(item=>item.popped)) {
@@ -259,7 +245,8 @@ export function startFx(): () => void {
       listen('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
       listen('pointerdown', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
       const tap = (e: MouseEvent) => {
-        if (!(e.target instanceof Element && e.target.closest('a'))) clicks.push({x:e.clientX,y:e.clientY});
+        if (e.target instanceof Element && e.target.closest('a, .hero-desk')) return;
+        clicks.push({ x: e.clientX, y: e.clientY });
       };
       hero.addEventListener('click',tap);
       cleanups.push(()=>hero.removeEventListener('click',tap));
@@ -288,6 +275,11 @@ export function startFx(): () => void {
         crt.scale.setScalar(narrow ? 0.6 : Math.min(1, viewH * 0.2));
       };
       layout();
+      const loot = prizes(hs, bgC, nameC);
+      cleanups.push(loot.dispose);
+      const first = bubbles.reduce((a,b)=>a.r>b.r?a:b);
+      first.sy = .8;
+      loot.add(first.mesh, first.r);
       let timer = 0;
       listen('resize', () => { window.clearTimeout(timer); timer = window.setTimeout(layout, 150); });
 
@@ -356,7 +348,7 @@ export function startFx(): () => void {
               b.mesh.visible=true;
               if (!reduce) { b.sy = 0; b.elapsed = 0; }
               b.ox=b.oy=b.vx=b.vy=b.sq=b.sqv=0;
-              if (!face.parent && Math.random()<.14) visit(b);
+              if (Math.random() < .38) loot.add(b.mesh, b.r);
             }
             const step = reduce || b === aimed ? 0 : dt;
             b.elapsed += step;
@@ -378,9 +370,9 @@ export function startFx(): () => void {
             b.mesh.visible = true;
             b.mesh.position.set(baseX + b.ox, baseY + b.oy, b.z);
             b.mesh.rotation.z = Math.atan2(b.ny, b.nx);
-            if (face.parent === b.mesh) face.rotation.z = -b.mesh.rotation.z;
             b.mesh.scale.set(1 - b.sq, 1 + b.sq * 0.5, 1 + b.sq * 0.5);
           });
+          loot.frame(dt, t);
           renderInto(rt, hs, hc, STONE);
         },
       });

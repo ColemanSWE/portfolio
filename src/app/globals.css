@@ -100,7 +100,6 @@ a:hover { color: var(--hot); }
 /* hero */
 .hero { position: relative; height: 94vh; min-height: 520px; background: var(--stone); color: #fff; overflow: hidden; }
 .hero .meta { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(70px + env(safe-area-inset-top, 0px)); z-index: 4; }
-.hero .down { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4; font: 28px var(--f-serif); color: #fff; text-decoration: none; }
 .hero-flat { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 0.3s; }
 .hero-flat .portrait { position: absolute; left: 50%; top: 20%; height: 62%; width: auto; transform: translateX(-50%); max-width: none; }
 .hero-flat h1 { position: relative; font: normal clamp(56px, 15vw, 220px)/0.92 var(--f-display); text-align: center; color: #fff; text-shadow: -0.035em 0 var(--hot), 0.035em 0.014em var(--cool); margin-top: -4vh; }
