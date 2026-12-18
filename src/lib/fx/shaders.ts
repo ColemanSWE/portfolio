@@ -39,6 +39,50 @@ export const DISSOLVE_FRAG = /* glsl */ `
     vec2 t = mix(uv, cover(uv), uCover);
     vec2 off = vec2(.001 + .035 * s + .003 * uHover, 0.);
     vec3 c = vec3(texture2D(uTex, mirrored(t + off)).r, texture2D(uTex, mirrored(t)).g, texture2D(uTex, mirrored(t - off)).b);
+    if (uCover > .5 && uHover > .001) {
+      // Stagger the embossing in print space. Only the light moves with the pointer.
+      vec2 tile = vUv * uRes / 28.;
+      tile.x += .5 * mod(floor(tile.y), 2.);
+      vec2 p = (fract(tile) - .5) * 28.;
+      float shape = mod(floor(tile.x) + 2. * floor(tile.y), 4.);
+      // Signed distances in CSS pixels: teardrop, circle, diamond and square.
+      float d;
+      if (shape < .5) {
+        float taper = max(.22, 1. - .062 * p.y);
+        vec2 q = vec2(p.x / (6. * taper), p.y / 10.);
+        vec2 gradient = vec2(q.x / (6. * taper), q.y * .1 + .062 * q.x * q.x / taper);
+        d = (length(q) - 1.) * length(q) / max(.001, length(gradient));
+        if (length(q) < .1) d = -6.;
+      } else if (shape < 1.5) {
+        d = length(p) - 8.;
+      } else if (shape < 2.5) {
+        d = (abs(p.x) + abs(p.y) - 10.) * .707;
+      } else {
+        d = max(abs(p.x), abs(p.y)) - 7.;
+      }
+      // A narrow rounded ridge catches light along either side of the outline.
+      float ridge = 1. - smoothstep(.55, 1.65, abs(d));
+      vec2 slope = vec2(dFdx(d), dFdy(d)) * uRes;
+      vec3 normal = normalize(vec3(normalize(slope + .00001) * d, .55));
+      vec2 delta = (vUv - uMouse) * vec2(uAspect, 1.);
+      vec3 light = normalize(vec3(-delta * 1.6 + (uMouse - .5) * 1.2, .82));
+      float glint = pow(max(dot(normal, light), 0.), 14.) * ridge;
+      float bend = dot(normal.xy, light.xy + vec2(.45, .35)) * ridge;
+      float band = delta.x - delta.y * .62 + .09 * bend;
+      float shine = exp(-6. * band * band - 1.45 * dot(delta, delta));
+      float phase = fract(band * 1.52 + .31 * bend + .24 * length(delta) + .42);
+      vec3 lilac = vec3(.68,.46,1.);
+      vec3 foil = mix(lilac, vec3(1.,.58,.88), smoothstep(0.,.26,phase));
+      foil = mix(foil, vec3(.38,.82,1.), smoothstep(.26,.51,phase));
+      foil = mix(foil, vec3(.4,1.,.76), smoothstep(.51,.76,phase));
+      foil = mix(foil, lilac, smoothstep(.76,1.,phase));
+      vec2 edge = min(vUv, 1. - vUv) * uRes;
+      float rim = 1. - smoothstep(1., 5., min(edge.x, edge.y));
+      float weight = (.09 + .33 * shine) * (.8 + .32 * pxN + .6 * ridge) + .8 * rim;
+      vec3 coated = mix(c, foil * (.54 + .76 * c), min(weight, .94));
+      coated += (.18 + .34 * shine) * foil * ridge + glint * (.25 + .5 * shine);
+      c = mix(c, coated, uHover * (1. - s));
+    }
     // pixels drop out into grain as it dissolves
     float keep = step(s * .9, h(cell + 3.17));
     vec3 bg = uBg + (h(cell + floor(uT * 12.)) - .5) * .08;
@@ -62,33 +106,41 @@ export const FILM_VERT = /* glsl */ `
 `;
 
 export const FILM_FRAG = /* glsl */ `
+  uniform vec2 uLight;
   uniform float uT, uBubble, uBase, uScale, uFilm;
   varying vec3 vN; varying vec3 vV; varying vec3 vP;
   ${NOISE}
   vec3 env(vec3 r){
     vec3 c = mix(vec3(.12, .11, .14), vec3(.93, .95, 1.), smoothstep(-.35, .75, r.y));
-    c += vec3(1.) * smoothstep(.9, .99, dot(r, normalize(vec3(.6, .55, .6)))) * 1.6;
+    c += vec3(1.) * smoothstep(.9, .99, dot(r, normalize(vec3(uLight, .8)))) * 1.6;
     c += vec3(1., .92, .97) * smoothstep(.82, .97, dot(r, normalize(vec3(-.75, .2, .5))));
     // a studio horizon line; bubbles skip it, since on a clear sphere it reads as a seam round the middle
-    c += vec3(.8) * smoothstep(.06, 0., abs(r.y - .04)) * .6 * (1. - uBubble);
+    c += vec3(.8) * (1. - smoothstep(0., .13, abs(r.y - .04))) * .6 * (1. - uBubble);
     return c;
   }
   void main(){
     vec3 N = normalize(vN), V = normalize(vV);
     if (!gl_FrontFacing) N = -N;
     float ndv = clamp(dot(N, V), 0., 1.);
-    // film thickness in nanometres drifts over the surface
-    float th = 260. + 460. * noise3(vP * uScale + vec3(0., uT * .12, uT * .05));
-    float n = 1.33, cosT = sqrt(max(0., 1. - (1. - ndv * ndv) / (n * n)));
-    vec3 film = .5 + .5 * cos(6.28318 * 2. * n * th * cosT / vec3(650., 532., 450.));
+    // A closed pastel ramp keeps the transitions cool even at grazing angles.
+    float phase = noise3(vP * uScale + vec3(0., uT * .09, 0.))
+      + .42 * (1. - ndv) + .18 * dot(N.xy, uLight);
+    vec3 lilac = vec3(.76,.67,1.), pink = vec3(.99,.78,.92);
+    vec3 blue = vec3(.60,.82,1.), mint = vec3(.58,.96,.81);
+    float f = fract(phase) * 4.;
+    vec3 film = mix(lilac, pink, smoothstep(0.,1.,f));
+    film = mix(film, blue, smoothstep(1.,2.,f));
+    film = mix(film, mint, smoothstep(2.,3.,f));
+    film = mix(film, lilac, smoothstep(3.,4.,f));
+    film = mix(film, vec3(.92,.93,1.), .32 * ndv);
     float fres = .04 + .96 * pow(1. - ndv, 5.);
     vec3 R = reflect(-V, N), e = env(R);
-    float spec = pow(max(dot(R, normalize(vec3(.6, .55, .6))), 0.), 80.);
+    float spec = pow(max(dot(R, normalize(vec3(uLight, .8))), 0.), 80.);
     if (uBubble > .5) {
       vec3 col = film * (.35 + e) * .9 + spec * 2.;
       gl_FragColor = vec4(col, clamp(fres * 1.4 + .1 + spec, 0., 1.));
     } else {
-      vec3 col = (e * .8 + .25) * mix(vec3(uBase), film * 1.25, uFilm) + film * fres * .6 * uFilm + spec;
+      vec3 col = (e * .64 + .30) * mix(vec3(uBase), film * 1.08, uFilm) + film * fres * .6 * uFilm + spec;
       gl_FragColor = vec4(col, 1.);
     }
   }

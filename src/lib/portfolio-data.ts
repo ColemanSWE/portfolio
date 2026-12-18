@@ -127,11 +127,11 @@ export const game = {
   ],
   images: [
     {
-      src: '/textures/absolution-loud-square.jpg',
+      src: '/textures/absolution-loud-square.jpg', caption: 'Absolution Engine · The Plaza',
       alt: "Absolution Engine: the Plaza's loud look, a checkerboard square with chrome towers, a fountain and floating glass bubbles",
     },
     {
-      src: '/textures/absolution-loud-aerial.jpg',
+      src: '/textures/absolution-loud-aerial.jpg', caption: 'Absolution Engine · Aerial view',
       alt: 'Absolution Engine: aerial view of the loud Plaza on its island, reflected in flat blue water',
     },
   ],
@@ -146,20 +146,21 @@ export const erosionStudio = {
   tech: 'Electron · React · Three.js · GLSL · FFmpeg · Zustand · MIT licence',
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/erosion-studio' }],
   images: [
-    { src: '/textures/erosion-portrait.jpg', alt: 'Glitch portrait exported from Erosion Studio' },
-    { src: '/textures/erosion-regions.png', alt: 'Glitch landscape exported from Erosion Studio' },
+    { src: '/textures/erosion-portrait.jpg', caption: 'Erosion Studio · Portrait', alt: 'Glitch portrait exported from Erosion Studio' },
+    { src: '/textures/erosion-regions.png', caption: 'Erosion Studio · Landscape', alt: 'Glitch landscape exported from Erosion Studio' },
   ],
 };
 
-export const holoShader = {
+export const unikaupunki = {
   num: '002',
-  title: 'This website',
-  meta: 'Next.js · 2026',
-  body: [
-    "The page is plain HTML first. three.js loads after it, then one WebGL renderer takes over every image and the header scene, with each image dissolving as you scroll. Each image gets its own canvas in the normal page flow, so it scrolls natively on phones without lagging behind. Without WebGL the plain images stay, and reduced-motion settings stop the animation.",
-    "The holographic finish is a thin-film effect, the physics behind the colours on soap bubbles. Move your cursor to turn the knot.",
+  title: 'Unikaupunki',
+  meta: 'Interactive ambient album · in development',
+  body: "A Helsinki you can walk through in a dream. In Sörnäinen, lift a chrome disc and the yellow house comes apart. Open the glass paving and the metro plays the notes you leave open. Take the stairs to Hakaniemi and the market hall unfolds like a tackle box, then the tram shelter to Senaatintori, where the cathedral steps go down through the sea and never stop. The trams are gone, but you can still hear the city's real ones arrive when they do: a small Node server follows HSL's live feed and streams each arrival to the browser, where it comes in on the beat.",
+  tech: 'Svelte · TypeScript · Three.js · Web Audio · Node · MQTT · Server-Sent Events · Vercel',
+  images: [
+    { src: '/textures/unikaupunki-sornainen.jpg', caption: 'Unikaupunki · Sörnäinen', alt: 'A pink and yellow house beside the elevated metro in Sörnäinen' },
+    { src: '/textures/unikaupunki-hakaniemi.jpg', caption: 'Unikaupunki · Hakaniemi', alt: 'A striped awning and the Circle House reflected in the water at Hakaniemi' },
   ],
-  tech: 'Next.js · React · Three.js · progressive enhancement',
 };
 
 export interface AudioPlugin {
@@ -169,7 +170,7 @@ export interface AudioPlugin {
   chips: string[];
   downloads: { label: string; href: string }[];
   links: { label: string; href: string }[];
-  image: { src: string; alt: string };
+  image: { src: string; alt: string; caption: string };
 }
 
 // Each plugin repo's CI publishes <Name>-<platform>.zip on every release, so these always point at the newest one.
@@ -194,6 +195,7 @@ const rainchoir: AudioPlugin = {
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/rainchoir' }],
   image: {
     src: '/textures/rainchoir-scale.jpg',
+    caption: 'Rainchoir · Scale mode',
     alt: "Rainchoir's window: a glass prism in a chrome ring on a checkered causeway over a lagoon, splitting sunlight into four coloured beams, with rain on the window",
   },
 };
@@ -210,6 +212,7 @@ const formalin: AudioPlugin = {
   links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/formalin' }],
   image: {
     src: '/textures/formalin-held.jpg',
+    caption: 'Formalin · Tape hold',
     alt: "Formalin's window: a glass orb with a creature inside, held like a magnet, with particles pulled into field lines around it",
   },
 };
@@ -223,21 +226,6 @@ export const audioPlugins = {
   tech: 'Rust · nih-plug · egui · OpenGL / GLSL · GPL-3.0',
   plugins: [rainchoir, formalin],
 };
-
-export const archive = [
-  {
-    title: 'HSL Live Tracker',
-    desc: 'Real-time Helsinki public transport map over MQTT',
-    tech: 'TypeScript',
-    href: 'https://colemanswe.github.io/hsl-live-tracker/',
-  },
-  {
-    title: 'Tachyon',
-    desc: 'HTTP/1.1 forward proxy, built to learn Rust',
-    tech: 'Rust · Tokio',
-    href: 'https://github.com/ColemanSWE/tachyon',
-  },
-];
 
 export const testimonial = {
   quote: 'Pappa codes better than he gives belly rubs. He deserves treats... I mean, a job.',
@@ -254,6 +242,6 @@ export function generatePortfolioMetadata(): { title: string; description: strin
     title: 'Coleman Rose · Senior Software Engineer',
     description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a horror game in Godot.`,
     keywords:
-      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Rust, audio plugins, VST3, CLAP, Absolution Engine, Erosion Studio, Rainchoir, Formalin',
+      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Rust, audio plugins, VST3, CLAP, Absolution Engine, Erosion Studio, Unikaupunki, Rainchoir, Formalin',
   };
 }

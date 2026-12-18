@@ -1,5 +1,5 @@
-import Image from 'next/image';
-import { archive, audioPlugins, erosionStudio, holoShader } from '../../../lib/portfolio-data';
+import Photo from '../Photo';
+import { audioPlugins, erosionStudio, unikaupunki } from '../../../lib/portfolio-data';
 
 export default function Lab() {
   return (
@@ -9,65 +9,46 @@ export default function Lab() {
         <div className="lbl dim">Side projects and experiments.</div>
       </div>
 
-      <article className="entry-x gut">
-        <div className="num lbl">{erosionStudio.num}</div>
-        <div className="pair">
-          {erosionStudio.images.map((img) => (
-            <div key={img.src} className="plane" data-fx-plane={img.src} role="img" aria-label={img.alt}>
-              <Image className="fallback" src={img.src} alt="" fill sizes="(max-width: 760px) 100vw, 580px" />
-            </div>
-          ))}
-        </div>
-        <div className="txt">
-          <div>
-            <h3>{erosionStudio.title}</h3>
-            <div className="lbl dim">{erosionStudio.meta}</div>
-          </div>
-          <div>
-            <p>{erosionStudio.body}</p>
-            <div className="chips">
-              {erosionStudio.chips.map((c) => (
-                <span key={c} className="chip">
-                  {c}
-                </span>
-              ))}
-            </div>
-            <div className="lbl dim" style={{ marginBottom: 12 }}>
-              {erosionStudio.tech}
-            </div>
-            <div className="links">
-              {erosionStudio.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
-                  {l.label} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article className="entry-x gut">
-        <div className="num lbl">{holoShader.num}</div>
-        <div
-          className="plane specimen"
-          data-fx-specimen=""
-          role="img"
-          aria-label="A torus knot and two bubbles in the holographic thin-film shader"
-        />
-        <div className="txt">
-          <div>
-            <h3>{holoShader.title}</h3>
-            <div className="lbl dim">{holoShader.meta}</div>
-          </div>
-          <div>
-            {holoShader.body.map((p) => (
-              <p key={p}>{p}</p>
+      {([erosionStudio, unikaupunki] as const).map((project) => (
+        <article key={project.num} className="entry-x gut">
+          <div className="num lbl">{project.num}</div>
+          <div className="pair">
+            {project.images.map((img) => (
+              <Photo key={img.src} image={img} sizes="(max-width: 760px) 100vw, 580px" />
             ))}
-            <div className="lbl dim">{holoShader.tech}</div>
           </div>
-        </div>
-      </article>
-
+          <div className="txt">
+            <div>
+              <h3>{project.title}</h3>
+              <div className="lbl dim">{project.meta}</div>
+            </div>
+            <div>
+              <p>{project.body}</p>
+              {'chips' in project && (
+                <div className="chips">
+                  {project.chips.map((c) => (
+                    <span key={c} className="chip">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="lbl dim" style={{ marginBottom: 12 }}>
+                {project.tech}
+              </div>
+              {'links' in project && (
+                <div className="links">
+                  {project.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
       <article className="entry-x gut">
         <div className="num lbl">{audioPlugins.num}</div>
         <div className="txt">
@@ -83,9 +64,7 @@ export default function Lab() {
 
         {audioPlugins.plugins.map((plugin) => (
           <div key={plugin.title} className="plugin pair">
-            <div className="plane" data-fx-plane={plugin.image.src} role="img" aria-label={plugin.image.alt}>
-              <Image className="fallback" src={plugin.image.src} alt="" fill sizes="(max-width: 760px) 100vw, 580px" />
-            </div>
+            <Photo image={plugin.image} sizes="(max-width: 760px) 100vw, 580px" />
             <div>
               <h4>{plugin.title}</h4>
               <div className="lbl dim" style={{ marginBottom: 12 }}>
@@ -119,18 +98,6 @@ export default function Lab() {
           </div>
         ))}
       </article>
-
-      <div className="archive gut">
-        <div className="lbl dim">Archive</div>
-        {archive.map((a) => (
-          <a key={a.href} className="arow" href={a.href} target="_blank" rel="noopener noreferrer">
-            <span>{a.title}</span>
-            <span>{a.desc}</span>
-            <span>{a.tech}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
     </section>
   );
 }

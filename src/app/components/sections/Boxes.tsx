@@ -1,3 +1,4 @@
+import DesktopWindow, { Arrange } from '../DesktopWindow';
 import Image from 'next/image';
 import { contact, jobs, testimonial } from '../../../lib/portfolio-data';
 import ExperienceTable from '../ExperienceTable';
@@ -7,34 +8,27 @@ import CopyEmail from '../CopyEmail';
 export default function Boxes() {
   return (
     <div className="column gut">
-      <section className="box" id="work">
-        <header>
-          EXPERIENCE.TXT <small>click a row</small>
-        </header>
+      <DesktopWindow id="work" title="EXPERIENCE.TXT" hint="click a row">
         <div className="in" style={{ overflowX: 'auto' }}>
           <ExperienceTable jobs={jobs} />
         </div>
-      </section>
+      </DesktopWindow>
 
-      <section className="box lulu" id="lulu">
-        <header>
-          TESTIMONIALS <small>1 of 1</small>
-        </header>
+      <DesktopWindow id="lulu" title="TESTIMONIALS" hint="1 of 1 · Marketing department">
         <div className="in">
           {testimonial.photos.map((p) => (
-            <Image key={p.src} src={p.src} alt={p.alt} width={260} height={260} sizes="(max-width: 760px) 45vw, 130px" />
+            <div key={p.src} className="print">
+              <Image src={p.src} alt={p.alt} width={260} height={260} sizes="(max-width: 760px) 45vw, 130px" />
+            </div>
           ))}
           <blockquote>
             &ldquo;{testimonial.quote}&rdquo;
             <cite>{testimonial.by.toUpperCase()} ★★★★★</cite>
           </blockquote>
         </div>
-      </section>
+      </DesktopWindow>
 
-      <section className="box contact" id="contact">
-        <header>
-          CONTACT <small>replies within a day or two</small>
-        </header>
+      <DesktopWindow id="contact" title="CONTACT" hint="replies within a day or two">
         <div className="in">
           <div>
             <h2>Say hello</h2>
@@ -63,7 +57,8 @@ export default function Boxes() {
             <span>60.17°N 24.94°E</span>
           </div>
         </div>
-      </section>
+      </DesktopWindow>
+      <Arrange />
     </div>
   );
 }

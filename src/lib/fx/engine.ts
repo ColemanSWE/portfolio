@@ -12,7 +12,6 @@ import { DISSOLVE_FRAG, DISSOLVE_VERT, FILM_FRAG, FILM_VERT, GLOBE_FRAG, GLOBE_V
   Markup contract (all optional):
     [data-fx-plane="/url.jpg"]   an image plane; [data-fx-bg] sets the colour pixels dissolve into
     [data-fx-hero="/portrait"]   the hero: a 3D scene (CRT + bubbles + name) rendered into a texture
-    [data-fx-specimen]           Lab 002: the holographic shader on a knot and two bubbles
     [data-fx-globe="/land.png"]  the contact globe (drag to spin)
   Elements get the class `fx-on` once WebGL has taken them over, which hides their fallback.
 */
@@ -24,7 +23,7 @@ interface Source { el: HTMLElement; render: (t: number, mx: number, my: number) 
 interface FilmOpts { bubble?: boolean; base?: number; scale?: number; wob?: number; mix?: number }
 
 const BLANK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-const STONE = 0x9a9996, CHAR = 0x1a1a1c, PAPER = 0xebeae6;
+const STONE = 0x9a9996, PAPER = 0xebeae6;
 
 export function startFx(): () => void {
   let renderer: THREE.WebGLRenderer;
@@ -56,7 +55,7 @@ export function startFx(): () => void {
 
   function film({ bubble = false, base = 0.55, scale = 1.6, wob = 0, mix = 0.7 }: FilmOpts = {}) {
     const m = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uBubble: { value: bubble ? 1 : 0 }, uBase: { value: base }, uScale: { value: scale }, uWob: { value: wob }, uFilm: { value: mix } },
+      uniforms: { uLight: { value: new THREE.Vector2() }, uT: { value: 0 }, uBubble: { value: bubble ? 1 : 0 }, uBase: { value: base }, uScale: { value: scale }, uWob: { value: wob }, uFilm: { value: mix } },
       vertexShader: FILM_VERT,
       fragmentShader: FILM_FRAG,
       transparent: bubble,
@@ -189,31 +188,90 @@ export function startFx(): () => void {
         spin.add(holder);
       }, undefined, () => { /* keep the knot */ });
 
-      // glass bubbles, like Absolution Engine's Plaza. Each drifts up its own path and bounces off the
-      // cursor: contact knocks it away and squashes it, then a loose spring brings it back to its path.
-      // A click or tap sends out a small shockwave.
-      interface Bubble { mesh: THREE.Mesh; r: number; sx: number; sy: number; sp: number; ph: number; z: number; ox: number; oy: number; vx: number; vy: number; sq: number; sqv: number; nx: number; ny: number; touching: boolean }
+      // Each bubble has its own drift clock so aiming never pushes it away.
+      // Clicking empty space still sends out a shockwave.
+      interface Bubble { wake: number; popped: boolean; mesh: THREE.Mesh; r: number; sx: number; sy: number; sp: number; ph: number; z: number; ox: number; oy: number; vx: number; vy: number; sq: number; sqv: number; nx: number; ny: number; elapsed: number }
       const bubbles: Bubble[] = [];
       const nB = window.innerWidth < 700 ? 5 : 9;
       for (let i = 0; i < nB; i++) {
         const r = 0.18 + Math.random() * 0.42;
         const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), film({ bubble: true, scale: 2.2, wob: 0.012 }));
+        mesh.visible = false;
         hs.add(mesh);
-        bubbles.push({ mesh, r, sx: Math.random() - 0.5, sy: Math.random(), sp: 0.06 + Math.random() * 0.1, ph: Math.random() * 6.28, z: -1 + Math.random() * 2.4, ox: 0, oy: 0, vx: 0, vy: 0, sq: 0, sqv: 0, nx: 1, ny: 0, touching: false });
+        bubbles.push({ wake: 0, popped: false, mesh, r, sx: (Math.random() - 0.5) * .85, sy: reduce ? .25 + Math.random() * .65 : Math.random(), sp: 0.06 + Math.random() * 0.1, ph: Math.random() * 6.28, z: -1 + Math.random() * 2.4, ox: 0, oy: 0, vx: 0, vy: 0, sq: 0, sqv: 0, nx: 1, ny: 0, elapsed: 0 });
+      }
+
+      const face = new THREE.Mesh(new THREE.CircleGeometry(.78, 40), new THREE.MeshBasicMaterial({
+        transparent: true, opacity: .8,
+      }));
+      face.renderOrder = -1;
+      function visit(b: Bubble) {
+        if (!face.material.map) {
+          face.material.map = new THREE.TextureLoader().load('/_next/image?url=%2Flulu%2FIMG_0790.jpg&w=256&q=75');
+          face.material.needsUpdate = true;
+        }
+        face.scale.setScalar(b.r);
+        b.mesh.add(face);
+      }
+      if (Math.random() < .15) visit(bubbles[0]);
+      const bead = new THREE.SphereGeometry(1, 10, 8);
+      const pearl = film({scale: 2});
+      const drops = Array.from({length: 24}, () => {
+        const mesh = new THREE.Mesh(bead, pearl);
+        mesh.visible = false;
+        hs.add(mesh);
+        return {mesh, velocity: new THREE.Vector3(), life: 0};
+      });
+      let nextDrop = 0, noticeTimer = 0;
+      const notice = hero.querySelector<HTMLElement>('.achievement');
+      cleanups.push(() => {
+        clearTimeout(noticeTimer);
+        face.material.map?.dispose();
+        face.geometry.dispose();
+        face.material.dispose();
+        bead.dispose();
+        pearl.dispose();
+      });
+      function pop(b: Bubble, now: number) {
+        b.mesh.visible = false;
+        b.wake = now + 1300 + Math.random() * 1800;
+        if (face.parent === b.mesh) face.removeFromParent();
+        if (!b.popped) {
+          b.popped = true;
+          if (notice && bubbles.every(item=>item.popped)) {
+            notice.hidden = false;
+            noticeTimer = window.setTimeout(()=>notice.hidden=true, 5000);
+          }
+        }
+        if (reduce) return;
+        for (let i=0;i<8;i++) {
+          const drop = drops[nextDrop++ % drops.length];
+          const a = i * Math.PI / 4 + Math.random() * .4;
+          drop.velocity.set(Math.cos(a),Math.sin(a),0).multiplyScalar(1.2 + Math.random());
+          drop.mesh.position.copy(b.mesh.position).addScaledVector(drop.velocity,b.r*.4);
+          drop.life = .45;
+        }
       }
 
       // the pointer in page coordinates; a touch pointer stops counting once the finger lifts
       const ptr = { x: 0, y: 0, on: false };
       const clicks: { x: number; y: number }[] = [];
       listen('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
-      listen('pointerdown', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; clicks.push({ x: e.clientX, y: e.clientY }); }, { passive: true });
+      listen('pointerdown', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+      const tap = (e: MouseEvent) => {
+        if (!(e.target instanceof Element && e.target.closest('a'))) clicks.push({x:e.clientX,y:e.clientY});
+      };
+      hero.addEventListener('click',tap);
+      cleanups.push(()=>hero.removeEventListener('click',tap));
       const lift = (e: PointerEvent) => { if (e.pointerType !== 'mouse') ptr.on = false; };
       listen('pointerup', lift, { passive: true });
       listen('pointercancel', lift, { passive: true });
       const out = (e: PointerEvent) => { if (!e.relatedTarget) ptr.on = false; };
       document.addEventListener('pointerout', out);
       cleanups.push(() => document.removeEventListener('pointerout', out));
-      let lastNow = 0, lastPx = 0, lastPy = 0, wasIn = false;
+      let lastNow = 0;
+      let aimed: Bubble | undefined;
+      cleanups.push(() => hero.style.removeProperty('cursor'));
 
       let viewW = 1, viewH = 1;
       const fit = (m: THREE.Mesh) => { const dist = hc.position.z - m.position.z, hh = 2 * dist * Math.tan((hc.fov * Math.PI) / 360); m.scale.set(hh * hc.aspect, hh, 1); };
@@ -249,85 +307,83 @@ export function startFx(): () => void {
           const rect = hero.getBoundingClientRect();
           const px = ptr.x - rect.left, py = ptr.y - rect.top;
           const inHero = ptr.on && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
-          const pvx = inHero && wasIn && dt ? (px - lastPx) / dt : 0, pvy = inHero && wasIn && dt ? (py - lastPy) / dt : 0;
-          lastPx = px; lastPy = py; wasIn = inHero;
           const tanH = Math.tan((hc.fov * Math.PI) / 360);
           // where a page point sits on the plane at depth z, and how many world units one pixel spans there
           const toWorld = (x: number, y: number, z: number) => {
             const half = (hc.position.z - z) * tanH;
             return { x: (x / rect.width * 2 - 1) * half * hc.aspect, y: (1 - y / rect.height * 2) * half, k: (2 * half) / rect.height };
           };
-          const shocks = clicks.splice(0).filter((c) => c.x >= rect.left && c.x <= rect.right && c.y >= rect.top && c.y <= rect.bottom);
+          // Prefer the visible surface over a neighbouring bubble's padded hit area.
+          const pick = (x: number, y: number) => {
+            let hit: Bubble | undefined;
+            let nearest = 20;
+            for (const b of bubbles) {
+              if (b.wake || !b.mesh.visible) continue;
+              const w = toWorld(x, y, b.z);
+              const pos = b.mesh.position;
+              const gap = Math.max(0, (Math.hypot(w.x - pos.x, w.y - pos.y) - b.r) / w.k);
+              if (gap < nearest || (gap === nearest && hit && hit.z < b.z)) {
+                hit = b;
+                nearest = gap;
+              }
+            }
+            return hit;
+          };
+          const shocks = clicks.splice(0).filter(c => {
+            const hit = pick(c.x - rect.left, c.y - rect.top);
+            if (!hit) return true;
+            pop(hit, now);
+            return false;
+          });
+          const target = inHero ? pick(px, py) : undefined;
+          if (target !== aimed) {
+            aimed = target;
+            hero.style.cursor = aimed ? 'pointer' : '';
+            if (aimed && !reduce) aimed.sqv += 1.15;
+          }
+          for (const d of drops) {
+            if (d.life <= 0) continue;
+            d.life -= dt;
+            d.mesh.visible = d.life > 0;
+            d.velocity.y -= 5 * dt;
+            d.mesh.position.addScaledVector(d.velocity,dt);
+            d.mesh.scale.setScalar(Math.max(0,d.life)*.16);
+          }
           bubbles.forEach((b) => {
-            const y = ((b.sy + t * b.sp) % 1.2) - 0.1;
-            const baseX = b.sx * viewW * 0.9 + Math.sin(t * 0.5 + b.ph) * 0.25, baseY = (y - 0.5) * viewH * 1.1;
+            if (b.wake) {
+              if (b.wake > now) return;
+              b.wake=0;
+              b.mesh.visible=true;
+              if (!reduce) { b.sy = 0; b.elapsed = 0; }
+              b.ox=b.oy=b.vx=b.vy=b.sq=b.sqv=0;
+              if (!face.parent && Math.random()<.14) visit(b);
+            }
+            const step = reduce || b === aimed ? 0 : dt;
+            b.elapsed += step;
+            const y = ((b.sy + b.elapsed * b.sp) % 1.2) - 0.1;
+            const baseX = b.sx * viewW * 0.9 + Math.sin(b.elapsed * 0.5 + b.ph) * 0.25, baseY = (y - 0.5) * viewH * 1.1;
             if (!reduce && dt) {
               // spring back to the drift path, underdamped so it overshoots a little
-              b.vx += (-2.5 * b.ox - 1.4 * b.vx) * dt; b.vy += (-2.5 * b.oy - 1.4 * b.vy) * dt;
-              b.ox += b.vx * dt; b.oy += b.vy * dt;
+              b.vx += (-2.5 * b.ox - 1.4 * b.vx) * step; b.vy += (-2.5 * b.oy - 1.4 * b.vy) * step;
+              b.ox += b.vx * step; b.oy += b.vy * step;
               for (const c of shocks) {
                 const w = toWorld(c.x - rect.left, c.y - rect.top, b.z);
                 const dx = baseX + b.ox - w.x, dy = baseY + b.oy - w.y, d = Math.hypot(dx, dy) || 1e-4;
                 const f = 1 - Math.max(0, d - b.r) / 1.8;
                 if (f > 0) { const push = 4.5 * f; b.vx += (dx / d) * push; b.vy += (dy / d) * push; b.nx = dx / d; b.ny = dy / d; b.sqv += push * 0.6; }
               }
-              if (inHero) {
-                const w = toWorld(px, py, b.z);
-                const dx = baseX + b.ox - w.x, dy = baseY + b.oy - w.y, d = Math.hypot(dx, dy), reach = b.r * 1.05;
-                if (d < reach) {
-                  const nx = d > 1e-4 ? dx / d : 0, ny = d > 1e-4 ? dy / d : 1;
-                  // keep the cursor on the surface, then bounce: the closing speed (bubble's drift and
-                  // spring, minus the cursor's) reflects with some restitution
-                  b.ox += nx * (reach - d); b.oy += ny * (reach - d);
-                  const bvx = b.vx + Math.cos(t * 0.5 + b.ph) * 0.125, bvy = b.vy + b.sp * viewH * 1.1;
-                  const close = (bvx - pvx * w.k) * nx + (bvy + pvy * w.k) * ny;
-                  const hit = Math.min(Math.max(-close, 0) * 1.8 + (b.touching ? 0 : 0.25), 5);
-                  b.vx += nx * hit; b.vy += ny * hit;
-                  if (hit > 0.3) { b.nx = nx; b.ny = ny; b.sqv += hit * 0.6; }
-                  b.touching = true;
-                } else b.touching = false;
-              } else b.touching = false;
               // squash along the hit, a stiff spring so it jiggles and settles fast
               b.sqv += (-180 * b.sq - 9 * b.sqv) * dt; b.sq = Math.min(Math.max(b.sq + b.sqv * dt, -0.3), 0.3);
             }
+            b.mesh.visible = true;
             b.mesh.position.set(baseX + b.ox, baseY + b.oy, b.z);
             b.mesh.rotation.z = Math.atan2(b.ny, b.nx);
+            if (face.parent === b.mesh) face.rotation.z = -b.mesh.rotation.z;
             b.mesh.scale.set(1 - b.sq, 1 + b.sq * 0.5, 1 + b.sq * 0.5);
           });
           renderInto(rt, hs, hc, STONE);
         },
       });
-    });
-  }
-
-  /* ---------------- Lab 002: the shader specimen ---------------- */
-  const specEl = document.querySelector<HTMLElement>('[data-fx-specimen]');
-  if (specEl) {
-    const ss = new THREE.Scene(), sc = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 50);
-    const srt = newTarget();
-    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1, 0.34, 280, 40), film({ base: 0.55, scale: 1.1, mix: 0.85 }));
-    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.55, 48, 32), film({ bubble: true, scale: 2.2, wob: 0.015 }));
-    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 48, 32), film({ bubble: true, scale: 2.6, wob: 0.02 }));
-    ss.add(knot, b1, b2);
-    const p = addPlane(specEl, srt.texture, { bg: CHAR, kind: 'scene' });
-    let narrow = false;
-    const layout = () => {
-      const w = specEl.clientWidth, h = specEl.clientHeight, d = dpr();
-      if (!w || !h) return;
-      sc.aspect = w / h; narrow = w / h < 1.3; sc.position.set(0, 0, 9.5 - (narrow ? 0 : 0.5)); sc.updateProjectionMatrix();
-      srt.setSize(Math.round(w * d), Math.round(h * d));
-      p.u.uImgAspect.value = w / h;
-    };
-    layout();
-    listen('resize', layout);
-    sources.push({
-      el: specEl,
-      render: (t, mx, my) => {
-        knot.rotation.set(t * 0.22 + my * 0.5, t * 0.35 + mx * 0.7, 0);
-        b1.position.set(narrow ? 1.1 : 2.2, 0.95 + Math.sin(t * 0.9) * 0.15, 0.6);
-        b2.position.set(narrow ? -1.1 : -2.4, -0.85 + Math.sin(t * 0.7 + 2) * 0.12, 0.3);
-        renderInto(srt, ss, sc, CHAR);
-      },
     });
   }
 
@@ -412,7 +468,10 @@ export function startFx(): () => void {
     raf = requestAnimationFrame(frame);
     const t = reduce ? 0 : now / 1000;
     const mxN = W ? (mx / W - 0.5) * 2 : 0, myN = H ? (my / H - 0.5) * 2 : 0;
-    filmMats.forEach((m) => (m.uniforms.uT.value = t));
+    filmMats.forEach((m) => {
+      m.uniforms.uT.value = t;
+      m.uniforms.uLight.value.set(mxN, .45 - myN);
+    });
     for (const s of sources) {
       const r = s.el.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H) s.render(t, mxN, myN);
@@ -428,6 +487,11 @@ export function startFx(): () => void {
       // dissolve on the way out (top) and assemble on the way in (bottom)
       let s = 0, dir = 1;
       if (p.kind === 'hero') s = (Math.max(0, -r.top) / r.height) * 1.25;
+      else if (p.kind === 'image') {
+        // Keep short, stacked screenshots intact while they fit on screen.
+        dir = r.top < 0 ? 1 : -1;
+        s = Math.max(0, -r.top, r.bottom - H) * 1.3 / r.height;
+      }
       else if (r.top < H * 0.12) s = ((H * 0.12 - r.top) / r.height) * 1.3;
       else if (r.bottom > H * 0.92) { s = ((r.bottom - H * 0.92) / r.height) * 1.3; dir = -1; }
       p.u.uS.value = Math.min(s, 1.4);

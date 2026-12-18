@@ -26,6 +26,9 @@ export default function Hero() {
         <br />
         online since 2019
       </div>
+      <div className="achievement" role="status" hidden>
+        <strong>★ Bubble Wrap</strong> You popped them all. Please enjoy this brief silence.
+      </div>
       <a className="down" href="#statement" aria-label="Scroll down">
         ↓
       </a>

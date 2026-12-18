@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Photo from '../Photo';
 import { game } from '../../../lib/portfolio-data';
 
 export default function GameFeature() {
@@ -12,12 +12,8 @@ export default function GameFeature() {
         </div>
         <h2>{game.title}</h2>
         <div className="stills">
-          <div className="plane" data-fx-plane={main.src} role="img" aria-label={main.alt}>
-            <Image className="fallback" src={main.src} alt="" fill sizes="(max-width: 760px) 100vw, 680px" />
-          </div>
-          <div className="plane tall" data-fx-plane={side.src} role="img" aria-label={side.alt}>
-            <Image className="fallback" src={side.src} alt="" fill sizes="(max-width: 760px) 100vw, 480px" />
-          </div>
+          <Photo image={main} sizes="(max-width: 760px) 100vw, 680px" />
+          <Photo tall image={side} sizes="(max-width: 760px) 100vw, 480px" />
         </div>
         <div className="txt">
           <div>

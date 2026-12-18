@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="gut">
       <span>
         © 2019–{new Date().getFullYear()} Coleman Rose · uptime
-        <Uptime initial={daysSinceStart()} /> days
+        <Uptime initial={daysSinceStart()} /> days · <span title="Several known issues.">no known issues*</span>
       </span>
       <div className="b88s" aria-hidden="true">
         <div className="b88">
