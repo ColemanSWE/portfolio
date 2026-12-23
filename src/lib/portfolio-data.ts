@@ -184,6 +184,23 @@ function releaseDownloads(repo: string, name: string) {
   ];
 }
 
+const kielo: AudioPlugin = {
+  title: 'Kielo',
+  meta: 'Vocal pitch editor · 2026',
+  body: [
+    "Pitch correction by hand. Capture a vocal and Kielo lays it out as notes on a piano roll: drag them to pitch, stretch and split them, draw the curve you want, and set the vibrato, drift, formant and sibilants note by note. The edits play back in time with the song, and save as a WAV, or as MIDI to double the vocal with an instrument.",
+    "Kielo is Finnish for lily of the valley. Every note is one of its white bells, ripening through amber to red berries the further it is from the key, and a small leaf marks the ones you've edited.",
+  ],
+  chips: ['pitch correction', 'piano roll', 'vibrato', 'formant', 'quantize', 'MIDI export'],
+  downloads: releaseDownloads('kielo', 'Kielo'),
+  links: [{ label: 'Source on GitHub', href: 'https://github.com/ColemanSWE/kielo' }],
+  image: {
+    src: '/textures/kielo-selected.jpg',
+    caption: 'Kielo · Editing a note',
+    alt: "Kielo's window: white bell-shaped notes with their pitch curves on a leaf-green piano roll, some turning amber and red where they're off the key, with one note selected",
+  },
+};
+
 const rainchoir: AudioPlugin = {
   title: 'Rainchoir',
   meta: 'Vocal harmonizer · 2026',
@@ -225,7 +242,7 @@ export const audioPlugins = {
   meta: 'VST3 + CLAP · Windows, macOS, Linux · free and open source',
   intro: 'Effects for music production, each with a window you can watch or play: the picture moves with what the plugin is doing to the sound.',
   tech: 'Rust · nih-plug · egui · OpenGL / GLSL · GPL-3.0',
-  plugins: [rainchoir, formalin],
+  plugins: [kielo, rainchoir, formalin],
 };
 
 export const testimonial = {
@@ -243,6 +260,6 @@ export function generatePortfolioMetadata(): { title: string; description: strin
     title: 'Coleman Rose · Senior Software Engineer',
     description: `Senior software engineer in Helsinki with ${years} years of experience. VFX pipeline tools and AI workflows at 255 PIX Studio, Erosion Studio, and Absolution Engine, a horror game in Godot.`,
     keywords:
-      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Rust, audio plugins, VST3, CLAP, Absolution Engine, Erosion Studio, Unikaupunki, Rainchoir, Formalin',
+      'Coleman Rose, Senior Software Engineer, Staff Engineer, Helsinki, Finland, VFX pipeline, Nuke, DaVinci Resolve, ComfyUI, Python, TypeScript, React, Next.js, Three.js, Godot, Rust, audio plugins, VST3, CLAP, Absolution Engine, Erosion Studio, Unikaupunki, Kielo, Rainchoir, Formalin',
   };
 }
