@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
 import './hero.css';
 import { HelsinkiTime } from '../LocalDetails';
 import Image from 'next/image';
@@ -12,43 +12,13 @@ const stickers = [
   'skeleton.gif',
   'meadow.webp',
   'computer-kisser.gif',
-  'softwaretitle.gif',
   'esoteric.gif',
-  'computer.gif',
-  'technology-smiley.gif',
-  'viruswarning.jpg',
-  'iLoveProgramming.gif',
-  'bah.gif',
 ];
-const defaults = stickers.slice(0, 3);
-// Honor selections made before the picker was retired.
-const key = 'hybrid-gifs-v1';
-function subscribe(notify: () => void) {
-  window.addEventListener('storage', notify);
-  return () => {
-    window.removeEventListener('storage', notify);
-  };
-}
-function read() {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function decode(value: string | null): string[] {
-  try {
-    const list = JSON.parse(value ?? 'null');
-    if (Array.isArray(list)) return list.filter((v) => stickers.includes(v));
-  } catch {}
-  return defaults;
-}
+
 function Collection() {
-  const value = useSyncExternalStore(subscribe, read, () => null);
-  const active = decode(value);
   return (
     <div className="hero-gifs" aria-hidden="true">
-      {active.map((src) => (
+      {stickers.map((src) => (
         <Image
           unoptimized
           key={src}
