@@ -8,7 +8,7 @@ export default function Footer() {
         © 2019–{new Date().getFullYear()} Coleman Rose · uptime
         <Uptime initial={daysSinceStart()} /> days · <span title="Several known issues.">no known issues*</span>
       </span>
-      <div className="b88s" aria-hidden="true">
+      <div className="b88s">
         <div className="b88">
           MADE IN
           <br />
@@ -18,11 +18,6 @@ export default function Footer() {
           WEBGL
           <br />
           INSIDE
-        </div>
-        <div className="b88">
-          LULU
-          <br />
-          APPROVED
         </div>
       </div>
     </footer>

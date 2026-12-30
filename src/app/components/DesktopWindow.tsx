@@ -39,7 +39,7 @@ export default function DesktopWindow({
       }
     }
     function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !document.querySelector('.preview')) reset();
+      if (e.key === 'Escape') reset();
     }
     window.addEventListener('keydown', escape);
     window.addEventListener('resize', reset);

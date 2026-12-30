@@ -7,7 +7,7 @@ export default function Marquee() {
       <span>
         NOW <i>→</i> VFX pipeline tools at 255 PIX Studio{sep}
         <b>{yearsOfExperience()}</b> years of shipping software{sep}Please do not feed the shaders{sep}TypeScript · React · Python · Nuke · Resolve
-        {sep}Absolution Engine coming to Steam{sep}open to interesting work{sep}Lulu says hi
+        {sep}Absolution Engine coming to Steam{sep}open to interesting work
       </span>
     </div>
   );

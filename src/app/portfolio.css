@@ -1,0 +1,240 @@
+/*
+  Homepage sections. The amulet's sky carries on down the page:
+  paper → a silver ribbon → the AFOS lagoon → paper (the Lab) → the sky again, behind the windows.
+
+*/
+.portfolio {
+  --night: #12112f;
+  --indigo: #1b1a45;
+  --royal: #3646aa;
+  --peri: #8397e7;
+  --mist: #d1d6fa;
+  --page: #f8f6f1;
+  --edge: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --serif: var(--amulet-font, 'Instrument Serif'), 'Times New Roman', serif;
+  --silver: linear-gradient(#fff, #dfe4ff 46%, #b4bff2 52%, #f3f4ff);
+  /* the same foil as --holo, dark enough to read on paper */
+  --foil: linear-gradient(115deg, #3646aa, #8a3fc0 22%, #bd2f86 40%, #2368b4 62%, #5b3fc4 80%, #3646aa);
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .34 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: var(--page);
+  color: var(--indigo);
+  overflow-x: clip; /* the ribbon is wider than the page */
+}
+
+.portfolio .bar { --ink: var(--indigo); }
+.portfolio :where(.statement, #game, #lab, .column, footer) {
+  --f-serif: var(--serif);
+  --ink: var(--indigo);
+  --dim: #5d5d86;
+}
+.portfolio :is(.statement, #lab, .box) :focus-visible { outline: 2px solid var(--royal); }
+.portfolio :is(#game, footer) :focus-visible, .portfolio .arrange:focus-visible { outline: 2px solid #fff; }
+.portfolio :is(.statement, #lab, .box) ::selection { background: #c4cbff; color: var(--indigo); }
+
+/* ---------- statement ---------- */
+.portfolio .statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 84px) clamp(32px, 7vw, 100px);
+  padding: 10vh max(var(--edge), calc(50% - 590px)) 17vh;
+}
+.portfolio .statement p {
+  margin: 0;
+  max-width: 34em;
+  color: var(--indigo);
+  font: clamp(20px, 1.65vw, 24px)/1.42 var(--serif);
+}
+.portfolio .statement p:first-child {
+  grid-column: 1 / -1;
+  max-width: 16.5em;
+  font-size: clamp(38px, 6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.portfolio .statement p:last-child {
+  align-self: end;
+  font-size: clamp(30px, 3.5vw, 50px);
+  font-style: italic;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.portfolio .split {
+  background: var(--foil);
+  background-size: 260% 260%;
+  background-position: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- a silver ribbon tied over the seam between day and night ---------- */
+.portfolio .marquee {
+  z-index: 2;
+  margin: 0 -2vw;
+  transform: rotate(-0.85deg);
+  background: var(--silver);
+  color: var(--indigo);
+  border-block: 1px solid var(--indigo);
+  box-shadow: 0 1px 0 #fff inset, 0 9px 22px #0a093066;
+}
+.portfolio .marquee span { padding-block: 11px; font-size: 13px; }
+.portfolio .marquee i { background: none; color: var(--royal); }
+
+/* The AFOS desktop landscape runs behind the title, down to its waterline. */
+.portfolio #game {
+  --dim: #c0cff4;
+  --landscape: clamp(530px, 58vw, 1060px);
+  margin-top: -20px;
+  padding: clamp(78px, 7vw, 130px) var(--edge) clamp(70px, 9vw, 140px);
+  color: #fff;
+  background: #0c1742;
+  isolation: isolate;
+}
+.portfolio #game::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--landscape);
+  z-index: -1;
+  background:
+    linear-gradient(#12257391, #0d37884f 31%, transparent 52%, #0c1742 99%),
+    url('/textures/absolution-lagoon.jpg') center / cover;
+}
+.portfolio .game .kick .dim { color: white; text-shadow: 0 1px 5px #0e1956; }
+.portfolio .game h2 {
+  text-align: center;
+  font: clamp(72px, 12.4vw, 176px)/.94 var(--serif);
+  letter-spacing: -.045em;
+  color: white;
+  text-shadow: 0 2px 20px #132f7377;
+  background: none;
+}
+.portfolio .game .stills {
+  margin-top: clamp(120px, 16vw, 300px);
+  gap: clamp(18px, 2.4vw, 36px);
+}
+.portfolio .game .plane {
+  box-shadow: 0 0 0 1px #e8f4ff99, 0 14px 40px #02093366;
+}
+.portfolio .game .txt { margin-top: 26px; gap: 24px clamp(32px, 6vw, 84px); }
+.portfolio .game p { color: #f0f1ff; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.3; }
+.portfolio .stats { border-color: #aab4f066; }
+.portfolio .stats div { border: 0; }
+.portfolio .stats b { color: #fff; font-size: 42px; }
+.portfolio #game .links a { color: #fff; border-color: #c3caff80; }
+
+/* ---------- lab ---------- */
+.portfolio .lab-head { padding: 3vh var(--edge) 10vh; max-width: none; text-align: center; }
+.portfolio .lab-head h2 {
+  margin: 0;
+  font: clamp(130px, 25vw, 360px)/0.86 var(--serif);
+  letter-spacing: -0.055em;
+  color: transparent;
+  background: linear-gradient(var(--royal) 18%, #7587df 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.portfolio .lab-head .lbl { margin-top: 12px; font: italic clamp(22px, 2.3vw, 32px)/1.1 var(--serif); letter-spacing: -0.01em; }
+.portfolio .entry-x { gap: 26px; padding-bottom: 17vh; }
+.portfolio .entry-x .num {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--royal);
+  background: none;
+  font: 24px/1 var(--serif);
+}
+
+.portfolio .entry-x .num::after { content: ''; flex: 1; height:1px;background:#a6a7bb; }
+.portfolio .entry-x .txt { margin-top: 14px; gap: 18px clamp(32px, 6vw, 84px); }
+.portfolio .entry-x h3 { margin-bottom: 12px; font-size: clamp(48px, 6vw, 86px); line-height: 0.9; letter-spacing: -0.04em; }
+.portfolio .entry-x h4 { margin-bottom: 8px; font-size: clamp(40px, 4.3vw, 62px); line-height: 0.95; letter-spacing: -0.035em; }
+.portfolio .entry-x p { margin-bottom: 16px; color: #302f5d; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.38; }
+
+/* thin silver frames */
+.portfolio #lab .plane {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 6px #dde2fa, 0 0 0 7px #929fdf, 0 26px 44px -22px #1b1a4580;
+}
+.portfolio #lab .pair { gap: clamp(28px, 3.2vw, 44px); }
+@media (min-width: 761px) {
+  .portfolio #lab > article:nth-of-type(1) > .pair { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .portfolio #lab > article:nth-of-type(1) > .pair > :last-child { align-self: end; }
+  .portfolio #lab > article:nth-of-type(2) > .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .portfolio #lab > article:nth-of-type(2) > .pair > :first-child { align-self: end; }
+  .portfolio #lab .plugin { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .portfolio #lab .plugin:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .portfolio #lab .plugin:nth-child(even) > :first-child { order: 1; }
+}
+.portfolio #lab .plugin { margin-top: 34px; padding-top: 52px; border-top:1px solid #a6a7bb; }
+
+.portfolio .chip { border-color: #a4aedf; border-radius: 20px; padding: 2px 9px; background: #eceefd; color: #34336b; }
+.portfolio :is(#game, #lab) .links a { padding: 6px 9px; background: transparent; border: 1px solid #7f8bd2; }
+.portfolio #lab .links a { color: var(--indigo); }
+.portfolio .btn { background: var(--silver); border-color: var(--indigo); box-shadow: 3px 3px 0 var(--indigo); border-radius: 0; }
+.portfolio .btn:active { box-shadow: 1px 1px 0 var(--indigo); }
+/* hovering anything clickable still turns it to foil */
+.portfolio :is(#game, #lab) .links a:hover, .portfolio .btn:hover {
+  background: var(--holo);
+  background-size: 260% 260%;
+  background-position: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+  color: var(--indigo);
+}
+
+/* ---------- windows, floating back up into the sky ---------- */
+.portfolio .column {
+  --paper: #fcfbff;
+  --rule: #d3d7f0;
+  --muted: #62628c;
+  --stone: #dfe3ff;
+  gap: 38px;
+  padding-block: 9vh 16vh;
+}
+.portfolio .column::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  z-index: -1;
+  transform: translateX(-50%);
+  background: var(--grain), linear-gradient(var(--page), var(--mist) 28%, var(--peri) 68%, var(--royal));
+}
+.portfolio .box { border-color: var(--indigo); box-shadow: 5px 5px 0 var(--indigo); }
+.portfolio .box > header { background: linear-gradient(90deg, var(--indigo), #4555b6); }
+.portfolio td.co b { font-size: 25px; line-height: 1.1; }
+.portfolio tr.job:hover td { background: #eceffe; }
+.portfolio tr.more td { background: #f2f3fd; }
+
+
+.portfolio .contact h2 { font-size: clamp(60px, 8vw, 100px); font-style: italic; line-height: 0.9; letter-spacing: -0.045em; }
+.portfolio .contact .mail { color: var(--royal); }
+/* the globe's canvas is painted on the old paper grey, so fade its corners into the window */
+.portfolio .globe { -webkit-mask: radial-gradient(closest-side, #000 82%, transparent); mask: radial-gradient(closest-side, #000 82%, transparent); }
+
+.portfolio footer {
+  --dim: #e4e8ff;
+  max-width: none;
+  margin-top: -1px;
+  padding: 0 max(var(--edge), calc(50% - 474px)) calc(48px + env(safe-area-inset-bottom, 0px));
+  background: var(--grain), linear-gradient(var(--royal), #242766);
+}
+.portfolio .counter i { background: var(--night); border-color: #7f8bd2; }
+.portfolio .b88 { border-color: #aab4f0; }
+.portfolio .b88.h { border-color: transparent; }
+
+@media (max-width: 760px) {
+  .portfolio .statement { grid-template-columns: minmax(0, 1fr); padding-block: 7vh 15vh; }
+  .portfolio .marquee { margin-inline: -4vw; transform: rotate(-2deg); }
+  .portfolio #game { --landscape: clamp(580px, 118vw, 780px); padding-top: 64px; }
+  .portfolio .game h2 { font-size: clamp(60px, 18vw, 104px); }
+  .portfolio .game .stills { margin-top: clamp(152px, 29vw, 220px); }
+
+
+  .portfolio #lab .plugin { padding-top: 38px; }
+  .portfolio td.co b { font-size: 21px; }
+}
+@media (pointer: coarse) {
+  .portfolio :is(#game, #lab) .links a { padding: 10px 11px; }
+  .portfolio .btn { padding-block: 10px; }
+}

@@ -14,7 +14,7 @@ export default function HoloCursor() {
       root.style.setProperty('--my', ((py * 0.6 + scroll * 0.4) % 1).toFixed(3));
     };
     // Measure the flat sleeve, not the tilted image, to keep pointer tracking stable.
-    const photos = document.querySelectorAll<HTMLElement>('[data-fx-plane], .lulu .print');
+    const photos = document.querySelectorAll<HTMLElement>('[data-fx-plane]');
     const light = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
       const photo = e.currentTarget as HTMLElement;

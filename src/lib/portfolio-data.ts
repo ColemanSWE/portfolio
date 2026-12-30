@@ -112,11 +112,11 @@ export const jobs: Job[] = [
 export const game = {
   title: 'Absolution Engine',
   kicker: 'Now making · solo project',
-  genre: 'Horror · Godot 4',
+  genre: 'First-person mystery · Godot 4',
   pitch:
-    "A horror game I'm building solo in Godot. It's still changing a lot, so the links below are the best place to see where it's at.",
+    "I’m building a mystery game about an insurance company that sells absolution. You investigate claims from the dead. Rewind a tape at your desk, step into a client’s simulated afterlife, then decide what goes in the report.",
   stats: [
-    { value: '94', label: 'custom shaders' },
+    { value: '120+', label: 'custom shaders' },
     { value: '1', label: 'developer' },
   ],
   tech: 'Godot 4 · GDScript · GLSL · Blender',
@@ -127,12 +127,12 @@ export const game = {
   ],
   images: [
     {
-      src: '/textures/absolution-loud-square.jpg', caption: 'Absolution Engine · The Plaza',
-      alt: "Absolution Engine: the Plaza's loud look, a checkerboard square with chrome towers, a fountain and floating glass bubbles",
+      src: '/textures/absolution-plaza.webp', caption: 'Absolution Engine · The Plaza',
+      alt: 'A queue outside the Plaza Theatre under striped awnings in the simulated afterlife',
     },
     {
-      src: '/textures/absolution-loud-aerial.jpg', caption: 'Absolution Engine · Aerial view',
-      alt: 'Absolution Engine: aerial view of the loud Plaza on its island, reflected in flat blue water',
+      src: '/textures/absolution-afos.webp', caption: 'Absolution Engine · Case file',
+      alt: 'A rehearsal tape playing over the investigator’s case file on the AFOS desktop',
     },
   ],
 };
@@ -243,15 +243,6 @@ export const audioPlugins = {
   intro: 'Effects for music production, each with a window you can watch or play: the picture moves with what the plugin is doing to the sound.',
   tech: 'Rust · nih-plug · egui · OpenGL / GLSL · GPL-3.0',
   plugins: [kielo, rainchoir, formalin],
-};
-
-export const testimonial = {
-  quote: 'Pappa codes better than he gives belly rubs. He deserves treats... I mean, a job.',
-  by: 'Lulu, professional cat',
-  photos: [
-    { src: '/lulu/IMG_0790.jpg', alt: 'Lulu the cat' },
-    { src: '/lulu/IMG_1215.jpg', alt: 'Lulu the cat again' },
-  ],
 };
 
 export function generatePortfolioMetadata(): { title: string; description: string; keywords: string } {

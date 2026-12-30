@@ -12,8 +12,8 @@ export default function GameFeature() {
         </div>
         <h2>{game.title}</h2>
         <div className="stills">
-          <Photo image={main} sizes="(max-width: 760px) 100vw, 680px" />
-          <Photo tall image={side} sizes="(max-width: 760px) 100vw, 480px" />
+          <Photo image={main} sizes="(max-width: 760px) 100vw, 590px" />
+          <Photo image={side} sizes="(max-width: 760px) 100vw, 590px" />
         </div>
         <div className="txt">
           <div>

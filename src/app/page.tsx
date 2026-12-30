@@ -1,3 +1,4 @@
+import './portfolio.css';
 import TopBar from './components/sections/TopBar';
 import Hero from './components/sections/Hero';
 import Statement from './components/sections/Statement';
@@ -14,7 +15,7 @@ export const revalidate = 86400;
 
 export default function Home() {
   return (
-    <>
+    <div className="portfolio">
       <FxLayer />
       <HoloCursor />
       <TopBar />
@@ -27,6 +28,6 @@ export default function Home() {
         <Boxes />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

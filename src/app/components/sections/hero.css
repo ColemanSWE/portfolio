@@ -1,0 +1,194 @@
+@font-face {
+  font-family: Amulet;
+  src: url('/amulet/roman.ttf');
+  font-display: swap;
+}
+@font-face {
+  font-family: Amulet;
+  font-style: italic;
+  src: url('/amulet/italic.ttf');
+  font-display: swap;
+}
+.portfolio {
+  --amulet-font: Amulet, serif;
+}
+.portfolio .heaven {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background:
+    linear-gradient(transparent 78%, #f8f6f1),
+    url('/amulet/sky.webp') center/100% 100%,
+    #6674cc;
+  height: max(720px, 100svh, 54vw);
+  color: #17173f;
+}
+.heaven h1 {
+  font: normal min(20.9vw, 28cqh)/0.94 var(--amulet-font);
+  letter-spacing: -0.043em;
+  white-space: nowrap;
+  position: absolute;
+  top: max(45px, 6%);
+  width: 100%;
+  text-align: center;
+  color: white;
+  text-shadow: 0 0 2vw #fff4;
+}
+.heaven .amulet {
+  width: min(79vw, 96cqh);
+  position: absolute;
+  top: 61%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1600/920;
+  cursor: grab;
+  touch-action: pan-y;
+  background: url(/amulet/model.webp) center/contain no-repeat;
+}
+.heaven .amulet.rendered {
+  background: none;
+}
+.heaven .amulet:active {
+  cursor: grabbing;
+}
+.heaven canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.heaven-base {
+  position: absolute;
+  bottom: 9%;
+  left: 3%;
+  right: 3%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  font: clamp(11px, 1vw, 16px)/1.4 var(--f-mono);
+}
+.heaven-base div:last-child {
+  text-align: right;
+}
+.portfolio #lab article,
+.portfolio #game {
+  scroll-margin-top: 55px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .heaven h1 {
+    top: 10%;
+    font-size: 21.3vw;
+  }
+  .heaven .amulet {
+    width: min(106vw, 80cqh);
+    top: 54%;
+  }
+  .heaven-base {
+    bottom: 11%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heaven .hero-gifs img {
+    transition: none;
+  }
+}
+
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  .heaven h1 {
+    top: 8%;
+  }
+}
+@media (max-width: 899px) and (min-aspect-ratio: 1/1) {
+  .heaven-base {
+    bottom: 12%;
+  }
+}
+
+.heaven .hero-gifs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heaven .hero-gifs { display: none; }
+}
+.heaven .hero-gifs img {
+  position: absolute;
+  height: auto;
+  width: clamp(62px, 9vw, 146px);
+  max-height: 17%;
+  object-fit: contain;
+  scale: 1;
+  right: 3%;
+  top: 44%;
+  rotate: 9deg;
+}
+.heaven .hero-gifs img:nth-child(2) {
+  left: 4%;
+  top: 38%;
+  rotate: -8deg;
+  width: 12vw;
+  min-width: 76px;
+}
+.heaven .hero-gifs img:nth-child(3) {
+  right: 17%;
+  top: 65%;
+  rotate: 5deg;
+}
+.heaven .hero-gifs img:nth-child(4) {
+  right: 16%;
+  top: 36%;
+}
+.heaven .hero-gifs img:nth-child(5) {
+  left: 18%;
+  top: 36%;
+}
+.heaven .hero-gifs img:nth-child(6) {
+  left: 24%;
+  top: 70%;
+  rotate: -12deg;
+}
+.heaven .hero-gifs img:nth-child(7) {
+  right: 29%;
+  top: 73%;
+}
+.heaven .hero-gifs img:nth-child(8) {
+  left: 27%;
+  top: 51%;
+}
+.heaven .hero-gifs img:nth-child(9) {
+  right: 26%;
+  top: 53%;
+}
+.heaven .hero-gifs img:nth-child(10) {
+  left: 3%;
+  top: 63%;
+}
+.heaven .hero-gifs img:nth-child(11) {
+  right: 4%;
+  top: 64%;
+}
+.heaven .hero-gifs img:nth-child(12) {
+  left: 43%;
+  top: 37%;
+}
+@media (max-aspect-ratio: 1/1) {
+  .heaven .hero-gifs img:first-child {
+    top: 34%;
+  }
+  .heaven .hero-gifs img:nth-child(2) {
+    top: 34%;
+  }
+  .heaven .hero-gifs img:nth-child(3) {
+    top: 57%;
+    left: 5%;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  .heaven .hero-gifs img:first-child, .heaven .hero-gifs img:nth-child(2) {top: 26%;}
+  .heaven .hero-gifs img:nth-child(4) { top: 26%; right: 27%; }
+  .heaven .hero-gifs img:nth-child(5) { top: 26%; left: 28%; }
+  .heaven .hero-gifs img:nth-child(6) { top: 61%; left: 28%; }
+  .heaven .hero-gifs img:nth-child(7) { top: 62%; right: 23%; }
+}

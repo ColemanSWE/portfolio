@@ -1,30 +1,14 @@
 import DesktopWindow, { Arrange } from '../DesktopWindow';
-import Image from 'next/image';
-import { contact, jobs, testimonial } from '../../../lib/portfolio-data';
+import { contact, jobs } from '../../../lib/portfolio-data';
 import ExperienceTable from '../ExperienceTable';
 import CopyEmail from '../CopyEmail';
 
-// The early-web column: experience, Lulu's testimonial and contact, each in a boxed "window".
 export default function Boxes() {
   return (
     <div className="column gut">
       <DesktopWindow id="work" title="EXPERIENCE.TXT" hint="click a row">
         <div className="in" style={{ overflowX: 'auto' }}>
           <ExperienceTable jobs={jobs} />
-        </div>
-      </DesktopWindow>
-
-      <DesktopWindow id="lulu" title="TESTIMONIALS" hint="1 of 1 · Marketing department">
-        <div className="in">
-          {testimonial.photos.map((p) => (
-            <div key={p.src} className="print">
-              <Image src={p.src} alt={p.alt} width={260} height={260} sizes="(max-width: 760px) 45vw, 130px" />
-            </div>
-          ))}
-          <blockquote>
-            &ldquo;{testimonial.quote}&rdquo;
-            <cite>{testimonial.by.toUpperCase()} ★★★★★</cite>
-          </blockquote>
         </div>
       </DesktopWindow>
 

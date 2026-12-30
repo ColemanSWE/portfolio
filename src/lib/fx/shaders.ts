@@ -41,24 +41,27 @@ export const DISSOLVE_FRAG = /* glsl */ `
     vec3 c = vec3(texture2D(uTex, mirrored(t + off)).r, texture2D(uTex, mirrored(t)).g, texture2D(uTex, mirrored(t - off)).b);
     if (uCover > .5 && uHover > .001) {
       // Stagger the embossing in print space. Only the light moves with the pointer.
-      vec2 tile = vUv * uRes / 28.;
+      vec2 tile = vUv * uRes / 62.;
       tile.x += .5 * mod(floor(tile.y), 2.);
-      vec2 p = (fract(tile) - .5) * 28.;
-      float shape = mod(floor(tile.x) + 2. * floor(tile.y), 4.);
-      // Signed distances in CSS pixels: teardrop, circle, diamond and square.
+      vec2 id = floor(tile);
+      vec2 jitter = vec2(h(id + 17.), h(id + 51.)) - .5;
+      vec2 p = (fract(tile) - .5) * 62. + jitter * 15.;
+      float shape = mod(id.x + 3. * id.y, 5.);
       float d;
       if (shape < .5) {
-        float taper = max(.22, 1. - .062 * p.y);
-        vec2 q = vec2(p.x / (6. * taper), p.y / 10.);
-        vec2 gradient = vec2(q.x / (6. * taper), q.y * .1 + .062 * q.x * q.x / taper);
-        d = (length(q) - 1.) * length(q) / max(.001, length(gradient));
-        if (length(q) < .1) d = -6.;
+        // Four-point star, cut from four circular arcs.
+        d = max(11. - length(abs(p) - 11.), max(abs(p.x),abs(p.y))-11.);
       } else if (shape < 1.5) {
-        d = length(p) - 8.;
+        // Heart with two round lobes and a tapered point.
+        vec2 q = vec2(abs(p.x), p.y);
+        d = q.y > 7. - q.x ? length(q - vec2(4.,3.)) - 5.657
+                            : (q.x - q.y - 9.) * .707;
       } else if (shape < 2.5) {
-        d = (abs(p.x) + abs(p.y) - 10.) * .707;
+        d = max(length(p)-9., 8.3-length(p-vec2(4.,3.)));
+      } else if (shape < 3.5) {
+        d = (abs(p.x)*1.45 + abs(p.y) - 10.) * .568;
       } else {
-        d = max(abs(p.x), abs(p.y)) - 7.;
+        d = min(abs(max(length(p+vec2(0.,7.)),length(p-vec2(0.,7.)))-13.), abs(length(p)-3.));
       }
       // A narrow rounded ridge catches light along either side of the outline.
       float ridge = 1. - smoothstep(.55, 1.65, abs(d));
@@ -88,61 +91,6 @@ export const DISSOLVE_FRAG = /* glsl */ `
     vec3 bg = uBg + (h(cell + floor(uT * 12.)) - .5) * .08;
     c = mix(c, bg, (1. - keep) * s);
     gl_FragColor = vec4(c, 1.);
-  }
-`;
-
-// ---------- thin-film interference: the holographic finish ----------
-export const FILM_VERT = /* glsl */ `
-  uniform float uT, uWob;
-  varying vec3 vN; varying vec3 vV; varying vec3 vP;
-  void main(){
-    vec3 p = position + normal * sin(position.y * 5. + uT * 1.7) * uWob;
-    vec4 wp = modelMatrix * vec4(p, 1.);
-    vP = (modelMatrix * vec4(position, 1.)).xyz;
-    vN = normalize(mat3(modelMatrix) * normal);
-    vV = normalize(cameraPosition - wp.xyz);
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-export const FILM_FRAG = /* glsl */ `
-  uniform vec2 uLight;
-  uniform float uT, uBubble, uBase, uScale, uFilm;
-  varying vec3 vN; varying vec3 vV; varying vec3 vP;
-  ${NOISE}
-  vec3 env(vec3 r){
-    vec3 c = mix(vec3(.12, .11, .14), vec3(.93, .95, 1.), smoothstep(-.35, .75, r.y));
-    c += vec3(1.) * smoothstep(.9, .99, dot(r, normalize(vec3(uLight, .8)))) * 1.6;
-    c += vec3(1., .92, .97) * smoothstep(.82, .97, dot(r, normalize(vec3(-.75, .2, .5))));
-    // a studio horizon line; bubbles skip it, since on a clear sphere it reads as a seam round the middle
-    c += vec3(.8) * (1. - smoothstep(0., .13, abs(r.y - .04))) * .6 * (1. - uBubble);
-    return c;
-  }
-  void main(){
-    vec3 N = normalize(vN), V = normalize(vV);
-    if (!gl_FrontFacing) N = -N;
-    float ndv = clamp(dot(N, V), 0., 1.);
-    // A closed pastel ramp keeps the transitions cool even at grazing angles.
-    float phase = noise3(vP * uScale + vec3(0., uT * .09, 0.))
-      + .42 * (1. - ndv) + .18 * dot(N.xy, uLight);
-    vec3 lilac = vec3(.76,.67,1.), pink = vec3(.99,.78,.92);
-    vec3 blue = vec3(.60,.82,1.), mint = vec3(.58,.96,.81);
-    float f = fract(phase) * 4.;
-    vec3 film = mix(lilac, pink, smoothstep(0.,1.,f));
-    film = mix(film, blue, smoothstep(1.,2.,f));
-    film = mix(film, mint, smoothstep(2.,3.,f));
-    film = mix(film, lilac, smoothstep(3.,4.,f));
-    film = mix(film, vec3(.92,.93,1.), .32 * ndv);
-    float fres = .04 + .96 * pow(1. - ndv, 5.);
-    vec3 R = reflect(-V, N), e = env(R);
-    float spec = pow(max(dot(R, normalize(vec3(uLight, .8))), 0.), 80.);
-    if (uBubble > .5) {
-      vec3 col = film * (.35 + e) * .9 + spec * 2.;
-      gl_FragColor = vec4(col, clamp(fres * 1.4 + .1 + spec, 0., 1.));
-    } else {
-      vec3 col = (e * .64 + .30) * mix(vec3(uBase), film * 1.08, uFilm) + film * fres * .6 * uFilm + spec;
-      gl_FragColor = vec4(col, 1.);
-    }
   }
 `;
 
