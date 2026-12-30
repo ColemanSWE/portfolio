@@ -1,4 +1,6 @@
 import { prizes } from './prizes';
+import { weatherFragment } from './weatherShader';
+import { weatherMask } from './weatherMask';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { DISSOLVE_FRAG, DISSOLVE_VERT, FILM_FRAG, FILM_VERT, GLOBE_FRAG, GLOBE_VERT } from './shaders';
@@ -18,7 +20,7 @@ import { DISSOLVE_FRAG, DISSOLVE_VERT, FILM_FRAG, FILM_VERT, GLOBE_FRAG, GLOBE_V
 */
 
 type Uniforms = Record<string, THREE.IUniform>;
-type Kind = 'hero' | 'image' | 'scene';
+type Kind = 'hero' | 'image' | 'scene' | 'weather';
 interface Plane { el: HTMLElement; scene: THREE.Scene; u: Uniforms; cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; hover: number; target: number; kind: Kind; hoverable: boolean }
 interface Source { el: HTMLElement; render: (t: number, mx: number, my: number) => void }
 interface FilmOpts { bubble?: boolean; base?: number; scale?: number; wob?: number; mix?: number }
@@ -74,7 +76,12 @@ export function startFx(): () => void {
       uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uRes: { value: new THREE.Vector2(1, 1) }, uBg: { value: new THREE.Color(opts.bg) },
     };
     const scene = new THREE.Scene();
-    scene.add(new THREE.Mesh(quad, new THREE.ShaderMaterial({ uniforms: u, vertexShader: DISSOLVE_VERT, fragmentShader: DISSOLVE_FRAG })));
+    const material = new THREE.ShaderMaterial({
+      uniforms: u, vertexShader: DISSOLVE_VERT,
+      fragmentShader: opts.kind === 'weather' ? weatherFragment : DISSOLVE_FRAG,
+    });
+    scene.add(new THREE.Mesh(quad, material));
+    cleanups.push(() => material.dispose());
     const cv = document.createElement('canvas');
     cv.className = 'fx-canvas';
     cv.setAttribute('aria-hidden', 'true');
@@ -105,6 +112,77 @@ export function startFx(): () => void {
 
   /* ---------------- image planes ---------------- */
   const loader = new THREE.TextureLoader();
+  const weather = document.querySelector<HTMLElement>('[data-weather]');
+  if (weather) {
+    const load = (name: string) => loader.loadAsync('/textures/weather' + name + '.jpg');
+    Promise.all([load(''), load('-night')]).then(([day, night]) => {
+      const dispose = () => { day.dispose(); night.dispose(); };
+      if (dead) return dispose();
+      cleanups.push(dispose);
+      const { u, scene } = addPlane(weather, day, { bg: STONE, kind: 'weather', hoverable: false });
+      let mask: ReturnType<typeof weatherMask> | undefined;
+      let empty: THREE.Texture | undefined;
+      let requested = false;
+      cleanups.push(() => {
+        mask?.dispose();
+        empty?.dispose();
+        delete weather.dataset.mesh;
+      });
+      u.uNight = { value: night };
+      u.uStrips = { value: new THREE.Vector3() };
+      u.uDrag = { value: -1 };
+      u.uReveal = { value: 0 };
+      u.uPulse = { value: new THREE.Vector2(-1, 0) };
+      u.uStill = { value: reduce };
+      u.uSplash = { value: new THREE.Vector3(0,0,9) };
+      u.uTear = { value: new THREE.Vector3(0,0,0) };
+      let splash = '', hit = -9;
+      let solved = 0, lastLock = 0;
+      const previous = new THREE.Vector3();
+      sources.push({ el: weather, render: (time) => {
+        const data = weather.dataset;
+        if (data.away) return;
+        if (!requested && (data.solved || data.drag !== '-1')) {
+          requested = true;
+          load('-empty').then(tex => {
+            if (dead) return tex.dispose();
+            empty = tex;
+            mask = weatherMask(scene, weather, tex, reduce);
+          }).catch(() => { /* Keep the baked face and HTML pearls. */ });
+        }
+        if (data.splash && data.splash !== splash) {
+          splash = data.splash;
+          hit = time;
+          u.uSplash.value.set(Number(data.splashX),Number(data.splashY),0);
+        }
+        u.uSplash.value.z = reduce ? 9 : time - hit;
+        const tear = u.uTear.value as THREE.Vector3;
+        if (data.tear) tear.set(Number(data.tearX), Number(data.tearY), reduce ? 0 : 1);
+        else tear.z *= .91;
+        const strips = u.uStrips.value as THREE.Vector3;
+        strips.set(Number(data.top), Number(data.middle), Number(data.bottom));
+        u.uDrag.value = Number(data.drag ?? -1);
+        for (let i = 0; i < 3; i++) {
+          if (previous.getComponent(i) && !strips.getComponent(i) && u.uDrag.value !== i) {
+            lastLock = time;
+            u.uPulse.value.x = i;
+          }
+        }
+        if (u.uDrag.value < 0) previous.copy(strips);
+        u.uPulse.value.y = lastLock && !reduce ? Math.max(0, 1 - (time - lastLock) / .95) : 0;
+        if (!data.solved) solved = 0;
+        else if (!solved) solved = time;
+        u.uReveal.value = !data.solved ? 0 : reduce ? 1 : Math.min(1, (time - solved) / 2.8);
+        const live = !!empty && u.uReveal.value >= .32;
+        if (live !== !!data.mesh) {
+          if (live) data.mesh = 'true';
+          else delete data.mesh;
+        }
+        u.uNight.value = live ? empty : night;
+        mask?.render(time, u.uMouse.value, live);
+      } });
+    }).catch(() => { /* The HTML strips remain playable without both textures. */ });
+  }
   document.querySelectorAll<HTMLElement>('[data-fx-plane]').forEach((el) => {
     loader.load(el.dataset.fxPlane!, (tex) => {
       if (dead) return;
@@ -470,6 +548,8 @@ export function startFx(): () => void {
     }
     const d = renderer.getPixelRatio(), gl = renderer.domElement;
     for (const p of planes) {
+      if (p.kind === 'weather' && p.el.dataset.away) continue;
+      if (p.kind === 'image' && p.el.parentElement?.inert) continue;
       const r = p.el.getBoundingClientRect();
       if (!(r.bottom > 0 && r.top < H && r.width > 0 && r.height > 0)) continue;
       const w = Math.ceil(r.width), h = Math.ceil(r.height);
@@ -479,7 +559,7 @@ export function startFx(): () => void {
       // dissolve on the way out (top) and assemble on the way in (bottom)
       let s = 0, dir = 1;
       if (p.kind === 'hero') s = (Math.max(0, -r.top) / r.height) * 1.25;
-      else if (p.kind === 'image') {
+      else if (p.kind === 'image' || p.kind === 'weather') {
         // Keep short, stacked screenshots intact while they fit on screen.
         dir = r.top < 0 ? 1 : -1;
         s = Math.max(0, -r.top, r.bottom - H) * 1.3 / r.height;

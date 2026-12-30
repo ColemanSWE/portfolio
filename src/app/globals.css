@@ -197,6 +197,14 @@ footer { max-width: 980px; margin: 0 auto; padding-block: 0 48px; display: flex;
 .b88s { display: flex; gap: 6px; flex-wrap: wrap; }
 .b88 { width: 88px; height: 31px; display: grid; place-items: center; text-align: center; font: bold 9px/1.1 var(--f-ui); letter-spacing: 0.04em; border: 1px solid #555; color: var(--paper); }
 .b88.h { border-color: transparent; }
+.lulu-stamp { position: relative; }
+.lulu-stamp:hover { color: var(--hot); border-color: currentColor; }
+.lulu-stamp span {
+  position: absolute; bottom: 140%; right: 0; width: 134px; padding: 7px;
+  background: var(--paper); color: var(--ink); box-shadow: 3px 4px 14px #0007;
+  transform: rotate(-6deg); font: bold 11px var(--f-mono); pointer-events: none;
+}
+.lulu-stamp img { height: 105px; object-fit: cover; margin-bottom: 7px; }
 
 /* 404 */
 .lost { min-height: 100vh; display: grid; place-items: center; text-align: center; padding-block: 48px; }

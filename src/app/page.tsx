@@ -1,5 +1,6 @@
 import TopBar from './components/sections/TopBar';
 import Hero from './components/sections/Hero';
+import PerfectWeather from './components/PerfectWeather';
 import Statement from './components/sections/Statement';
 import Marquee from './components/sections/Marquee';
 import GameFeature from './components/sections/GameFeature';
@@ -20,6 +21,7 @@ export default function Home() {
       <TopBar />
       <main>
         <Hero />
+        <PerfectWeather />
         <Statement />
         <Marquee />
         <GameFeature />

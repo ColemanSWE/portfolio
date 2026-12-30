@@ -1,0 +1,141 @@
+.demo-frame {
+  position: relative;
+  isolation: isolate;
+  align-self: start;
+  container-type: inline-size;
+}
+.demo-frame[data-playing] .fx-canvas { display: none; }
+.demo-frame[data-playing] .plane > .fallback { visibility: visible; }
+.demo-toggle, .demo-readout {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  min-height: 32px;
+  font: bold 11px/1.1 var(--f-ui);
+  letter-spacing: .02em;
+  color: white;
+  background: #101015e6;
+  border: 1px solid #ffffff59;
+  border-radius: 30px;
+  box-shadow: 0 2px 6px #0003;
+}
+.demo-toggle { z-index: 4; }
+.demo-toggle:hover, .demo-toggle:focus-visible { background: var(--holo); color: var(--ink); }
+.demo-star {
+  font: 22px/1 var(--f-serif);
+  background: var(--holo);
+  background-clip: text;
+  color: transparent;
+}
+.demo-toggle:is(:hover,:focus-visible) .demo-star { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-star { transition: transform .45s; }
+  .demo-frame:hover .demo-star { transform: rotate(90deg); }
+}
+.demo-frame[data-playing] .demo-toggle {
+  inset: 8px 8px auto auto;
+  font: 22px/1 var(--f-ui);
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  padding: 0;
+}
+.demo-stage, .demo-stage canvas, .demo-scrub, .rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.demo-stage { overflow: hidden; user-select: none; }
+.demo-readout { pointer-events: none; }
+.demo-scrub { opacity: 0; cursor: ew-resize; margin: 0; touch-action: pan-y; }
+.demo-stage:has(:focus-visible) { outline: 3px solid var(--cool); outline-offset: -3px; }
+.scan-line { position: absolute; inset-block: 0; width: 2px; background: white; box-shadow: 0 0 8px cyan; }
+.scan-line::before {
+  content: '◂ ▸';
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  background: var(--holo);
+  white-space: pre;
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+.instrument { background: #020b1a66; }
+.pitch .demo-scrub {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  cursor: ns-resize;
+  touch-action: none;
+  inset: 18% 0 auto;
+  height: 58%;
+}
+.note-grid {
+  position: absolute;
+  inset: 18% 0 24%;
+  background: repeating-linear-gradient(#fff1 0 1px, transparent 1px 7.1429%), #113f35f5;
+}
+.note-grid svg { width: 100%; height: 100%; fill: none; stroke: #f8ffb0; stroke-width: 1; }
+.note-grid span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16%;
+  height: 23%;
+  display: grid;
+  place-content: center;
+  border-radius: 50% 50% 18% 18% / 95% 95% 20% 20%;
+  color: #155e43;
+  font: bold 4cqw/1 serif;
+  background: linear-gradient(110deg, #b0c5ad, ivory 45%, #e8f7da);
+  box-shadow: 0 0 12px #ffff9a88;
+}
+.note-grid span::after {
+  content: '';
+  position: absolute;
+  bottom: 96%;
+  left: 50%;
+  width: 24%;
+  height: 34%;
+  border-radius: 100% 0;
+  background: #a7ef89;
+}
+.rays { fill: none; stroke-width: 3; filter: drop-shadow(0 0 4px white); }
+.prism[data-held] .rays { stroke-width: 5; }
+.brake {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  height: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #aaffec;
+  box-shadow: 0 0 24px #aaffec88, inset 0 0 15px #aefff8aa;
+  touch-action: none;
+  cursor: grab;
+}
+.brake::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#dbfffa 0 1deg, transparent 1deg 9deg);
+  mask: radial-gradient(transparent 65%, black 65%);
+}
+.tape[data-held] .brake { cursor: grabbing; background: #d0fff94d; backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .brake { transition: background .5s, backdrop-filter .5s; }
+  .brake::before { animation: tape-spin 6s linear infinite; }
+  .tape[data-held] .brake::before { animation-play-state: paused; }
+}
+@keyframes tape-spin { to { transform: rotate(360deg); } }
+@media (pointer: coarse) {
+  .demo-toggle { min-height: 40px; }
+  .demo-frame[data-playing] .demo-toggle { width: 40px; }
+}

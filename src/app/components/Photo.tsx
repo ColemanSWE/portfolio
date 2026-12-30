@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import DemoFrame from './DemoFrame';
 import { createPortal } from 'react-dom';
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -77,7 +78,7 @@ export default function Photo({
   }, [open, compare]);
 
   return (
-    <>
+    <DemoFrame src={image.src}>
       <button
         ref={trigger}
         type="button"
@@ -148,6 +149,6 @@ export default function Photo({
           </div>,
           document.body,
         )}
-    </>
+    </DemoFrame>
   );
 }

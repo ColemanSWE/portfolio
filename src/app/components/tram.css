@@ -1,0 +1,57 @@
+.tram-demo { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; color: #fff8e7; user-select: none; -webkit-user-select: none; }
+.tram-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; animation: tram-in 0.5s ease-out; }
+.tram-car { cursor: grab; pointer-events: auto; touch-action: pan-y; }
+.tram-car:active { cursor: grabbing; }
+.tram-car[visibility='hidden'] { pointer-events: none; }
+.tram-wheel { transform-box: fill-box; transform-origin: center; }
+.tram-leaf { transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1); }
+.tram-doors .tram-leaf.l { transform: translateX(-23px); }
+.tram-doors .tram-leaf.r { transform: translateX(23px); }
+.tram-scene text { font-family: var(--f-ui); font-weight: 700; }
+.tram-scene .tram-bell { font: italic 58px var(--f-serif); fill: #fff8e7; stroke: #3b2a72; stroke-width: 9px; paint-order: stroke; stroke-linejoin: round; animation: tram-bell 1.3s ease-out both; transform-box: fill-box; transform-origin: 50% 100%; }
+
+.tram-board { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 60px); padding: 5px 9px 6px; background: #17142be0; border-left: 3px solid #12a567; font: 11px/1.35 var(--f-ui); pointer-events: none; }
+.tram-board time { display: block; font: 15px/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
+.tram-board time small { font: 10px var(--f-ui); color: #cfc6e8; }
+.tram-demo .tram-board p { margin: 0; font: inherit; color: inherit; }
+.tram-board a { pointer-events: auto; }
+.tram-board i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #8d86a5; vertical-align: 1px; }
+.tram-board i.on { background: #43e39a; }
+
+.tram-controls { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.tram-controls button { flex: none; height: 30px; padding: 0 11px; background: #fff3cf; color: #17142b; border: 0; font: 700 12px/1 var(--f-ui); cursor: pointer; }
+.tram-controls button:first-child { min-width: 88px; background: #087a4b; color: #fff; }
+.tram-controls button:hover { background: #fff; color: #17142b; }
+.tram-controls button:active { transform: translateY(1px); }
+.tram-controls button:focus-visible, .tram-controls input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tram-controls input { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 0 10px; background: #17142be0; appearance: none; -webkit-appearance: none; cursor: grab; touch-action: pan-y; }
+.tram-controls input::-webkit-slider-runnable-track { height: 6px; border: solid #cfc6e8; border-width: 1px 0; }
+.tram-controls input::-moz-range-track { height: 4px; border: solid #cfc6e8; border-width: 1px 0; }
+.tram-controls input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 14px; margin-top: -5px; border: 0; border-radius: 4px; background: linear-gradient(#fff3cf 55%, #12a567 55%); }
+.tram-controls input::-moz-range-thumb { width: 26px; height: 14px; border: 0; border-radius: 4px; background: linear-gradient(#fff3cf 55%, #12a567 55%); }
+
+@container (max-width: 380px) {
+  .tram-board { top: 5px; left: 5px; padding: 3px 6px 4px; font-size: 10px; }
+  .tram-board time { font-size: 12px; }
+  .tram-demo .tram-board .tram-credit { font-size: 9px; }
+  .tram-controls { left: 5px; right: 5px; bottom: 5px; gap: 5px; }
+  .tram-controls button, .tram-controls input { height: 28px; }
+  .tram-controls button { padding: 0 8px; font-size: 11px; }
+  .tram-controls button:first-child { min-width: 76px; }
+}
+@media (pointer: coarse) {
+  .tram-controls button, .tram-controls input { height: 36px; }
+}
+@keyframes tram-in { from { opacity: 0; } }
+@keyframes tram-bell {
+  0% { opacity: 0; transform: translateY(24px) rotate(-8deg) scale(0.7); }
+  18% { opacity: 1; transform: rotate(5deg); }
+  32% { transform: rotate(-4deg); }
+  46% { transform: rotate(2deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tram-scene, .tram-scene .tram-bell { animation: none; }
+  .tram-leaf { transition: none; }
+}

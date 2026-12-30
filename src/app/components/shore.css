@@ -1,0 +1,126 @@
+#perfect-weather { outline: none; touch-action: pan-y pinch-zoom; }
+#perfect-weather[data-full] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 100;
+}
+body:has(#perfect-weather[data-full]) { overflow: hidden; }
+#perfect-weather[data-away] > .fx-canvas { visibility: hidden; }
+.weather-actions button { display: flex; align-items: center; gap: 7px; }
+.weather-actions button:last-child { padding: 0 11px; }
+.weather-shore, .weather-passage, .weather-curtain, .weather-forecast,
+.weather-forecast canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.weather-shore { pointer-events: none; z-index: 1; }
+.weather-shore .weather-caption {
+  text-shadow: 0 2px 6px #05052a, 0 1px 18px #090832;
+}
+.weather-shore .weather-caption p {
+  text-shadow: 0 1px 3px #010619, 0 0 6px #020629, 0 0 12px #020629;
+}
+.weather-shore button { pointer-events: auto; }
+.weather-curtain {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: radial-gradient(ellipse at 50% 45%, #050617 7%, #010214 60%, #09216d);
+  transition: opacity .65s;
+}
+.weather-curtain[data-closed=true] { opacity: 1; pointer-events: auto; transition-duration: .53s; }
+.weather-passage {
+  background: #02051b;
+  text-align: center;
+  font: 5cqh/1 var(--f-serif);
+  padding-top: 45cqh;
+  z-index: 2;
+}
+.weather-shore [data-pearl] {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  width: clamp(48px, 10.5cqh, 21cqw);
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(circle at 30% 20%, white, #ff3caa 15%, #ae0345 61%, #ffd8fb 80%);
+  left: max(15%, 50% - 30cqh);
+  top: 54%;
+}
+.weather-shore [data-pearl="1"] {
+  left: min(85%, 50% + 28cqh);
+  top: 40%;
+  background: radial-gradient(circle at 30% 20%, white, #96baff 15%, #131544 60%, white 79%);
+}
+#perfect-weather[data-mesh] [data-pearl] { background: transparent; }
+.weather-shore [data-pearl]:active { cursor: grabbing; }
+.weather-shore [data-pearl]::after {
+  content: '';
+  border-radius: 50%;
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff9;
+  box-shadow: 0 0 14px #bdefff77;
+}
+.weather-shore [data-pearl]:hover::after { outline: 1px solid white; outline-offset: 6px; }
+.weather-mouth {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  translate: -50% -50%;
+  width: 16cqh;
+  height: 12cqh;
+  cursor: help;
+}
+.weather-mouth[data-open=true] { cursor: zoom-in; }
+.weather-stairs {
+  position: absolute;
+  overflow: hidden;
+  inset: 14% 20%;
+  border-radius: 50% 50% 44% 44%;
+  box-shadow: 0 0 2px 2px #e3ffff, 0 0 13px #18e5ff, inset 0 0 10px #0752ff;
+  background: radial-gradient(ellipse at 50% 30%, #fff, #32fff4 6%, #0c2c95 19%, #020225 43%);
+}
+.weather-stairs::before {
+  content: '';
+  position: absolute;
+  inset: 33% -5% -5%;
+  clip-path: polygon(43% 0,57% 0,100% 100%,0 100%);
+  background: repeating-linear-gradient(#97faff 0 1px,#1647ab 2px,#010c49 4px);
+}
+.weather-forecast {
+  z-index: 2;
+  background: #081042 center / max(200cqh,100cqw) 100% no-repeat;
+}
+.weather-forecast::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 46%,#040c2780 80%, #00061bdb);
+}
+.weather-forecast .weather-caption button { margin: 14px 3px 0; }
+.weather-forecast .weather-caption small { margin: 0 0 10px; }
+.weather-forecast .weather-caption { padding: 0 12px; }
+.weather-forecast h2 { font-size: min(9cqh,11vw); }
+@media (prefers-reduced-motion:no-preference) {
+  .weather-shore [data-pearl]:not(:hover,:active)::after { animation: pw-echo 2.7s ease-out infinite; }
+  .weather-shore [data-pearl="1"]::after { animation-delay: 1s; }
+  .weather-shore { animation: pw-surface 1.8s both; }
+  .weather-stairs { animation: pw-mouth .87s both; }
+  .weather-forecast .weather-caption { animation: pw-surface 1.8s both; }
+  @keyframes pw-surface { 0%,35% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes pw-mouth { from { transform: scale(0,.1); } to { transform: scale(1); } }
+  @keyframes pw-echo { 0% { opacity: .8; } 70%,100% { transform: scale(1.55); opacity: 0; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  #perfect-weather .weather-curtain { transition: none; }
+}
+@media (max-width: 500px) {
+  .weather-actions button { padding: 0 10px; }
+  .weather-shore h2 { font-size: 10.5vw; }
+}

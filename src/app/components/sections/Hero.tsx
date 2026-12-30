@@ -1,4 +1,5 @@
 import HeroDesk from '../HeroDesk';
+import { HelsinkiTime } from '../LocalDetails';
 import Image from 'next/image';
 import { person } from '../../../lib/portfolio-data';
 
@@ -23,7 +24,7 @@ export default function Hero() {
       <div className="meta lbl">
         {person.role}
         <br />
-        {person.location}
+        {person.location}<HelsinkiTime />
         <br />
         online since 2019
       </div>
